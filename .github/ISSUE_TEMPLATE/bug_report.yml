@@ -1,0 +1,80 @@
+name: Bug report
+description: Report a reproducible problem in RepoGraft
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve RepoGraft. Please remove secrets, tokens, private URLs, and personal data before submitting logs.
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: Include the OS edition and architecture.
+      placeholder: Windows 11 24H2 x64
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python and uv versions
+      description: Run `python --version` and `uv --version`.
+      placeholder: Python 3.13.1, uv 0.9.x
+    validations:
+      required: true
+
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command mode
+      options:
+        - collect
+        - assemble
+        - analyze
+        - demo
+    validations:
+      required: true
+
+  - type: textarea
+    id: command-line
+    attributes:
+      label: Reproduction command
+      description: Paste the exact command, with tokens and private values removed.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      description: Remove API keys, authorization headers, repository secrets, and personal paths.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I removed secrets and other sensitive information.
+          required: true
+        - label: I searched existing issues for duplicates.
+          required: true

@@ -1,0 +1,482 @@
+{
+  "meta": {
+    "tool": "RepoGraft",
+    "version": "0.1.0",
+    "generated_at": "2026-12-29T02:37:32.053330+00:00",
+    "goal": "构建一个 Windows 友好、零克隆、能拆解多个开源项目并生成取长补短融合蓝图的工具",
+    "model_used": "antigravity/byoa-self-bootstrap"
+  },
+  "repos": [
+    {
+      "full_name": "yamadashy/repomix",
+      "url": "https://github.com/yamadashy/repomix",
+      "stars": 30199,
+      "forks": 1737,
+      "language": "TypeScript",
+      "license_spdx": "MIT",
+      "last_pushed": "2026-12-28T23:21:25Z",
+      "archived": false,
+      "summary": "高活跃度的单仓库 AI 上下文打包工具（TypeScript / MIT），通过 CLI、Tree-sitter 压缩与 MCP/Agent Skill 生态把代码仓库整理成对 LLM 友好的结构化输入。",
+      "architecture_style": "CLI Pipeline + Tree-sitter Packer + Agent Skills",
+      "strengths": [
+        {
+          "title": "Tree-sitter 语义压缩与内存/基准测试工程化",
+          "dimension": "上下文打包与裁剪",
+          "why_good": "内置多语言 Tree-sitter 查询目录、专门的内存压测与基准目录，在控制上下文 Token 预算的同时保留核心结构信号。",
+          "evidence_files": [
+            "src/core/treeSitter/queries/README.md",
+            "scripts/memory/README.md",
+            "website/bench/README.md",
+            "src/index.ts"
+          ],
+          "reuse_difficulty": "medium"
+        },
+        {
+          "title": "零配置 CLI 体验与 Agent Skill 原生集成",
+          "dimension": "开发者体验与生态",
+          "why_good": "单命令入口清晰，同时提供浏览器端说明与 `.agents` 标准 Skill 资产，可直接被各类 Coding Agent 消费。",
+          "evidence_files": [
+            "README.md",
+            "browser/README.md",
+            ".agents/clawhub/SKILL.md",
+            ".agents/skills/agent-carnet/SKILL.md"
+          ],
+          "reuse_difficulty": "easy"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "专注单仓序列化，缺少跨仓横评与许可证冲突矩阵",
+          "source": "architecture",
+          "evidence": "产品边界聚焦于单仓库打包为 AI 上下文，没有多仓库对比打分矩阵、SPDX 红绿灯审计与融合蓝图工作台。",
+          "severity": "high"
+        },
+        {
+          "title": "Top 100 热门讨论以 PR 为主，缺少面向选型的纯 Issue 痛点沉淀",
+          "source": "code",
+          "evidence": "本次 GitHub REST API 采集的 Top 100 高评论条目均为 PR（纯 Issue 过滤结果为 0），说明其公开讨论更偏功能演进而非跨仓踩坑索引。",
+          "severity": "medium"
+        }
+      ]
+    },
+    {
+      "full_name": "AsyncFuncAI/deepwiki-open",
+      "url": "https://github.com/AsyncFuncAI/deepwiki-open",
+      "stars": 18678,
+      "forks": 2057,
+      "language": "Python",
+      "license_spdx": "MIT",
+      "last_pushed": "2026-12-24T04:38:08Z",
+      "archived": false,
+      "summary": "流行的开源仓库 Wiki 与架构图生成器（Python / MIT），结合前后端容器化部署与多模型抽象（含 Ollama 本地模型）为单仓生成说明文档。",
+      "architecture_style": "Full-stack Web App + Multi-Provider LLM + Docker",
+      "strengths": [
+        {
+          "title": "自动 Mermaid 架构可视化与多语言文档覆盖",
+          "dimension": "架构可视化与交付",
+          "why_good": "把复杂仓库结构转成可视化文档与多语言 README，大幅降低新开发者理解成本。",
+          "evidence_files": [
+            "README.md",
+            "api/main.py",
+            "api/chat/__init__.py"
+          ],
+          "reuse_difficulty": "easy"
+        },
+        {
+          "title": "云端 + 本地 Ollama 的多模型客户端抽象",
+          "dimension": "模型可移植性",
+          "why_good": "独立 `api/clients` 模块与 `Dockerfile-ollama-local` 为离线/本地模型用户提供开箱路径（呼应 Issue #19）。",
+          "evidence_files": [
+            "api/clients/__init__.py",
+            "api/pyproject.toml",
+            "Dockerfile-ollama-local",
+            "package.json"
+          ],
+          "reuse_difficulty": "easy"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "脆弱 XML 输出解析引发高频崩溃（Issue #198 / #310 / #390 / #252）",
+          "source": "issue",
+          "evidence": "真实高热 Issue 集中爆发解析故障：#198（38 评论）、#310（28 评论）、#390（23 评论，Ollama 下复现）、#252（16 评论）均报错 \"No valid XML found in response\"。",
+          "severity": "high"
+        },
+        {
+          "title": "单仓局限与仓库拉取/部署门槛偏高（Issue #66 / #20 / #25）",
+          "source": "issue",
+          "evidence": "Issue #66（9 评论，+1:10）明确呼吁桥接多个 GitHub 仓库；Issue #20（13 评论，+1:4）反馈拉取仓库失败；Issue #25（8 评论，+1:10）要求支持本地仓库。",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "full_name": "QuantaAlpha/RepoMaster",
+      "url": "https://github.com/QuantaAlpha/RepoMaster",
+      "stars": 561,
+      "forks": 71,
+      "language": "Python",
+      "license_spdx": "UNKNOWN",
+      "last_pushed": "2025-11-05T10:27:03Z",
+      "archived": false,
+      "summary": "面向代码探索与复用的自主 Agent 框架（Python / 缺少标准 SPDX LICENSE，返回 UNKNOWN），采用分层探索器、调度器与 Docker 沙箱执行架构。",
+      "architecture_style": "Multi-Agent Explorer + Scheduler + Docker Sandbox",
+      "strengths": [
+        {
+          "title": "两阶段分层代码探索与会话/调度解耦",
+          "dimension": "多代理探索架构",
+          "why_good": "通过 `base_code_explorer.py`、`agent_code_explore.py`、`agent_scheduler.py` 与 `conversation_manager.py` 将探索、调度和上下文管理拆层。",
+          "evidence_files": [
+            "src/core/base_code_explorer.py",
+            "src/core/agent_code_explore.py",
+            "src/core/agent_scheduler.py",
+            "src/core/conversation_manager.py"
+          ],
+          "reuse_difficulty": "medium"
+        },
+        {
+          "title": "代码探索与 Docker 执行沙箱隔离",
+          "dimension": "执行安全性",
+          "why_good": "将不受信任代码的运行隔离到 `agent_docker_executor.py`，避免直接在宿主机执行生成脚本。",
+          "evidence_files": [
+            "src/core/agent_docker_executor.py",
+            "src/core/code_utils.py",
+            "README.md"
+          ],
+          "reuse_difficulty": "medium"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "根目录缺少标准 SPDX LICENSE 文件，触发全组 YELLOW 警告",
+          "source": "code",
+          "evidence": "仓库目录树未包含根目录 LICENSE 文件，GitHub API 返回 license_spdx = UNKNOWN，导致与其他 3 个仓库的全部组合均触发 YELLOW 合规复核提醒。",
+          "severity": "high"
+        },
+        {
+          "title": "Windows 与初始化配置链路脆弱（Issue #4 / #6 / #11 / #13）",
+          "source": "issue",
+          "evidence": "真实 Issue 显示上手门槛偏高：#6 \"Fail to pip install\"、#4 \"Faile to load .env\"、#11 \"Incorrect DEEPSEEK_MODEL name in env.example\"、#13 \"Agent configuration issues\"，且依赖 run.sh 与 Docker。",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "full_name": "arun-gupta/repo-pulse",
+      "url": "https://github.com/arun-gupta/repo-pulse",
+      "stars": 2,
+      "forks": 2,
+      "language": "TypeScript",
+      "license_spdx": "Apache-2.0",
+      "last_pushed": "2026-12-28T09:05:33Z",
+      "archived": false,
+      "summary": "聚焦开源仓库健康度度量的轻量站点（TypeScript / Apache-2.0），沉淀了 42 项确定性健康信号、活跃节奏分析与预分析 Demo 一致性校验。",
+      "architecture_style": "Web Scorecard + 42 Deterministic OSS Health Signals",
+      "strengths": [
+        {
+          "title": "确定性 42 信号开源健康度与活跃节奏算法",
+          "dimension": "健康度与合规度量",
+          "why_good": "用纯代码模块计算仓库解析、组织聚合与提交/合并节奏（cadence），避免把客观指标交给大模型猜。",
+          "evidence_files": [
+            "docs/oss-health-42-signals/README.md",
+            "lib/parse-repos.ts",
+            "lib/activity/cadence.ts",
+            "lib/org-aggregation/index.ts"
+          ],
+          "reuse_difficulty": "easy"
+        },
+        {
+          "title": "预分析 Demo 降门槛与 CI Fixture 一致性校验",
+          "dimension": "可验证性与分发体验",
+          "why_good": "通过 Issue #213 的预分析 Demo 思路以及 `demo-fixture-parity.yml` 工作流保证展示数据与解析逻辑同步，防止 Demo 过期失效。",
+          "evidence_files": [
+            ".github/workflows/demo-fixture-parity.yml",
+            "__tests__/licensing/license-data.test.ts",
+            "package.json"
+          ],
+          "reuse_difficulty": "easy"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "托管式边缘站点存在免费配额打满停机风险（Issue #218）",
+          "source": "issue",
+          "evidence": "真实 Issue #218（4 评论）：\"URGENT: Vercel free-tier Edge Requests at 100% — site at risk of being paused\"，印证纯服务端托管比单文件离线 HTML 更易受流量与成本限制。",
+          "severity": "high"
+        },
+        {
+          "title": "许可证与合规信号仍处于校准期，未覆盖跨仓嫁接蓝图（Issue #152）",
+          "source": "issue",
+          "evidence": "Issue #152（7 评论）仍在推动将 licensing、compliance 与 security 信号纳入校准，且不生成面向实施的跨仓融合规格书。",
+          "severity": "medium"
+        }
+      ]
+    }
+  ],
+  "license_audit": {
+    "recommended_target_license": "MIT",
+    "overall_status": "yellow",
+    "pairs": [
+      {
+        "repo_a": "yamadashy/repomix",
+        "license_a": "MIT",
+        "repo_b": "AsyncFuncAI/deepwiki-open",
+        "license_b": "MIT",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "保留各仓库的版权和许可证声明。"
+      },
+      {
+        "repo_a": "yamadashy/repomix",
+        "license_a": "MIT",
+        "repo_b": "QuantaAlpha/RepoMaster",
+        "license_b": "UNKNOWN",
+        "status": "yellow",
+        "rule": "unknown",
+        "advice": "先确认 SPDX 许可证和版权归属，再决定是否合并或重新实现。"
+      },
+      {
+        "repo_a": "yamadashy/repomix",
+        "license_a": "MIT",
+        "repo_b": "arun-gupta/repo-pulse",
+        "license_b": "Apache-2.0",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "保留原许可证、版权声明及 Apache-2.0 的 NOTICE（如适用）。"
+      },
+      {
+        "repo_a": "AsyncFuncAI/deepwiki-open",
+        "license_a": "MIT",
+        "repo_b": "QuantaAlpha/RepoMaster",
+        "license_b": "UNKNOWN",
+        "status": "yellow",
+        "rule": "unknown",
+        "advice": "先确认 SPDX 许可证和版权归属，再决定是否合并或重新实现。"
+      },
+      {
+        "repo_a": "AsyncFuncAI/deepwiki-open",
+        "license_a": "MIT",
+        "repo_b": "arun-gupta/repo-pulse",
+        "license_b": "Apache-2.0",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "保留原许可证、版权声明及 Apache-2.0 的 NOTICE（如适用）。"
+      },
+      {
+        "repo_a": "QuantaAlpha/RepoMaster",
+        "license_a": "UNKNOWN",
+        "repo_b": "arun-gupta/repo-pulse",
+        "license_b": "Apache-2.0",
+        "status": "yellow",
+        "rule": "unknown",
+        "advice": "先确认 SPDX 许可证和版权归属，再决定是否合并或重新实现。"
+      }
+    ]
+  },
+  "comparison_matrix": {
+    "dimensions": [
+      "上下文打包与裁剪",
+      "Windows 友好与零克隆",
+      "多模型与零 Key 灵活性",
+      "合规审计与避坑证据",
+      "可视化与可交互交付"
+    ],
+    "rows": [
+      {
+        "dimension": "上下文打包与裁剪",
+        "winner": "yamadashy/repomix",
+        "scores": {
+          "yamadashy/repomix": 10,
+          "AsyncFuncAI/deepwiki-open": 7,
+          "QuantaAlpha/RepoMaster": 8,
+          "arun-gupta/repo-pulse": 6
+        },
+        "notes": {
+          "yamadashy/repomix": "Tree-sitter 查询、内存与基准测试最成熟，压缩比与结构保真兼备。",
+          "AsyncFuncAI/deepwiki-open": "支持分块索引但偏向单仓 RAG 文档生成。",
+          "QuantaAlpha/RepoMaster": "分层探索按需读取源码，但缺少通用预算打包器。",
+          "arun-gupta/repo-pulse": "专注 42 项健康度信号提取，不做源码上下文打包。"
+        }
+      },
+      {
+        "dimension": "Windows 友好与零克隆",
+        "winner": "yamadashy/repomix",
+        "scores": {
+          "yamadashy/repomix": 8,
+          "AsyncFuncAI/deepwiki-open": 6,
+          "QuantaAlpha/RepoMaster": 4,
+          "arun-gupta/repo-pulse": 8
+        },
+        "notes": {
+          "yamadashy/repomix": "纯 Node CLI 上手快，跨平台路径处理成熟。",
+          "AsyncFuncAI/deepwiki-open": "前后端 + 容器部署链偏重，且存在拉仓失败 Issue #20。",
+          "QuantaAlpha/RepoMaster": "依赖 run.sh 与 Docker，Issue #4/#6/#13 暴露 Windows 初始化痛点。",
+          "arun-gupta/repo-pulse": "基于 Web 与 API，但受制于 Vercel 免费额度（Issue #218）。"
+        }
+      },
+      {
+        "dimension": "多模型与零 Key 灵活性",
+        "winner": "AsyncFuncAI/deepwiki-open",
+        "scores": {
+          "yamadashy/repomix": 7,
+          "AsyncFuncAI/deepwiki-open": 8,
+          "QuantaAlpha/RepoMaster": 6,
+          "arun-gupta/repo-pulse": 5
+        },
+        "notes": {
+          "yamadashy/repomix": "生成静态上下文供任意模型消费，天然零 Key，但无编排层。",
+          "AsyncFuncAI/deepwiki-open": "云端 + Ollama 本地模型配置最完善（Dockerfile-ollama-local）。",
+          "QuantaAlpha/RepoMaster": "支持 OpenAI 兼容接口，但 env.example 曾出现模型名错误（Issue #11）。",
+          "arun-gupta/repo-pulse": "主路径依赖确定性指标算法，无通用 BYOA 接力协议。"
+        }
+      },
+      {
+        "dimension": "合规审计与避坑证据",
+        "winner": "arun-gupta/repo-pulse",
+        "scores": {
+          "yamadashy/repomix": 5,
+          "AsyncFuncAI/deepwiki-open": 4,
+          "QuantaAlpha/RepoMaster": 3,
+          "arun-gupta/repo-pulse": 8
+        },
+        "notes": {
+          "yamadashy/repomix": "关注安全过滤与打包，不覆盖跨仓 SPDX 冲突审计。",
+          "AsyncFuncAI/deepwiki-open": "无协议红绿灯，也未将高频 Issue 崩溃沉淀为护栏。",
+          "QuantaAlpha/RepoMaster": "自身缺失根目录 LICENSE（UNKNOWN），导致全组触发黄灯警示。",
+          "arun-gupta/repo-pulse": "具备确定性指标体系与 licensing 测试，方向最契合但仍在校准（Issue #152）。"
+        }
+      },
+      {
+        "dimension": "可视化与可交互交付",
+        "winner": "AsyncFuncAI/deepwiki-open",
+        "scores": {
+          "yamadashy/repomix": 6,
+          "AsyncFuncAI/deepwiki-open": 9,
+          "QuantaAlpha/RepoMaster": 6,
+          "arun-gupta/repo-pulse": 8
+        },
+        "notes": {
+          "yamadashy/repomix": "以单文本输出为主，缺乏交互式对比报表界面。",
+          "AsyncFuncAI/deepwiki-open": "Wiki 与 Mermaid 架构可视化直观度最高。",
+          "QuantaAlpha/RepoMaster": "偏研究向探索流水线，缺少面向选型的交互工作台。",
+          "arun-gupta/repo-pulse": "健康度评分卡与预分析 Demo 体验清晰（Issue #213）。"
+        }
+      }
+    ]
+  },
+  "blueprint": {
+    "recommended_base_repo": "yamadashy/repomix",
+    "rationale": "四者均处于活跃状态且未归档。yamadashy/repomix 为 MIT 协议、CLI 优先、零服务端依赖，与“Windows 友好、轻量可分发”的目标契合度最高；作为底座只需吸纳其余三家的分层探索思路、确定性健康/合规信号与 Mermaid 可视化交付，即可避免引入双栈容器部署与边缘配额风险。",
+    "graft_plan": [
+      {
+        "id": "graft-tree-budget",
+        "from_repo": "yamadashy/repomix",
+        "module_name": "目录树剪枝与严格字符预算控制器",
+        "what_to_adopt": "复用忽略规则与分层文件打分思想，确保每个候选仓库严格受控于 max_chars_per_repo 预算，同时保留基准测试思路。",
+        "reference_files": [
+          "src/core/treeSitter/queries/README.md",
+          "scripts/memory/README.md",
+          "website/bench/README.md",
+          "src/index.ts"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "MIT 协议兼容；如直接参考代码片段请保留原作者版权与 MIT 声明。",
+        "default_selected": true
+      },
+      {
+        "id": "graft-two-stage-explorer",
+        "from_repo": "QuantaAlpha/RepoMaster",
+        "module_name": "两阶段结构化探索与会话隔离模式",
+        "what_to_adopt": "仅借鉴“先目录/元信息建模、再跨仓综合评估”的两阶段解耦架构，不引入其 Docker 强依赖与 run.sh 启动脚本。",
+        "reference_files": [
+          "src/core/base_code_explorer.py",
+          "src/core/agent_scheduler.py",
+          "src/core/conversation_manager.py"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "警告：QuantaAlpha/RepoMaster 根目录缺失标准 SPDX LICENSE（API 返回 UNKNOWN），严禁直接复制源码，必须按洁净室方式仅借鉴设计思想重写。",
+        "default_selected": true
+      },
+      {
+        "id": "graft-deterministic-signals",
+        "from_repo": "arun-gupta/repo-pulse",
+        "module_name": "确定性健康度信号与 Demo Fixture 一致性校验",
+        "what_to_adopt": "借鉴其确定性信号计算与 CI Demo 一致性校验机制，把 archived 状态、SPDX 红绿灯与 Issue 指标全部交由纯代码完成，避免模型幻觉。",
+        "reference_files": [
+          "docs/oss-health-42-signals/README.md",
+          "lib/parse-repos.ts",
+          "lib/activity/cadence.ts",
+          ".github/workflows/demo-fixture-parity.yml"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "Apache-2.0 与 MIT 目标兼容；若后续直接引入源码或模块，必须保留原许可证、版权声明及 Apache-2.0 NOTICE 文件。",
+        "default_selected": true
+      },
+      {
+        "id": "graft-mermaid-ollama",
+        "from_repo": "AsyncFuncAI/deepwiki-open",
+        "module_name": "Mermaid 架构可视化与本地 Ollama 无头兼容思路",
+        "what_to_adopt": "吸收其架构图可视化呈现与兼容本地 Ollama 的多模型抽象，但放弃 XML 输出协议，改用严格 JSON 提取与 Pydantic 校验。",
+        "reference_files": [
+          "README.md",
+          "api/clients/__init__.py",
+          "Dockerfile-ollama-local"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "MIT 协议兼容；如复用具体实现需保留原作者 MIT 版权声明。",
+        "default_selected": true
+      },
+      {
+        "id": "graft-agent-skills",
+        "from_repo": "yamadashy/repomix",
+        "module_name": "标准化 Agent Skill 分发包装",
+        "what_to_adopt": "参照其 `.agents` 技能目录组织方式，附带遵循 agentskills.io 标准的 `SKILL.md`，让任意 AI 工作台零 API Key 即可接力分析。",
+        "reference_files": [
+          ".agents/clawhub/SKILL.md",
+          ".agents/skills/agent-carnet/SKILL.md"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "MIT 协议兼容；本仓库采用纯原创文档结构编写 SKILL.md。",
+        "default_selected": false
+      }
+    ],
+    "pitfalls_to_avoid": [
+      {
+        "from_repo": "AsyncFuncAI/deepwiki-open",
+        "pitfall": "依赖脆弱的 XML 标签让 LLM 输出结构化结果（Issue #198/#310/#390/#252 反复报 No valid XML found in response）。",
+        "mitigation": "统一改用严格 JSON Schema + 容错提取器（剥离思考标签块与 Markdown 围栏）+ Pydantic 校验与自动重试。"
+      },
+      {
+        "from_repo": "QuantaAlpha/RepoMaster",
+        "pitfall": "依赖 run.sh、Docker 与易失效的 env.example 配置，Windows 上安装与加载 .env 频繁失败（Issue #4/#6/#11/#13），且缺少 LICENSE 文件。",
+        "mitigation": "坚持纯 Python 3.11+ + uv/pip 跨平台安装与 GitHub REST API 零克隆；确定性检测缺失 SPDX 协议并强制标黄提醒。"
+      },
+      {
+        "from_repo": "arun-gupta/repo-pulse",
+        "pitfall": "强依赖 Vercel 等托管式边缘计算导致免费额度耗尽面临停站风险（Issue #218）。",
+        "mitigation": "交付物采用单文件离线可打开的静态 HTML 工作台（report.html），配合 GitHub Pages 静态托管，零后端成本。"
+      },
+      {
+        "from_repo": "AsyncFuncAI/deepwiki-open",
+        "pitfall": "局限于单仓库分析与较重的拉取链路（Issue #66 呼吁多仓桥接，Issue #20 反馈仓库拉取失败）。",
+        "mitigation": "原生围绕 2–6 个竞品仓库并排横评设计，采集层通过异步 HTTP REST API 与超时/410 降级避免整仓克隆失败。"
+      }
+    ],
+    "tradeoffs": [
+      {
+        "conflict": "GitHub REST API 免克隆轻量采集 vs 本地 git clone 全量 AST 深度分析",
+        "recommendation": "默认走免克隆 REST API（零磁盘开销、Windows 零门槛、秒级完成），仅在 v0.2 按需探讨增量缓存与可选深度分析模式。"
+      },
+      {
+        "conflict": "单文件离线静态报告（report.html） vs 前后端常驻 Web 服务（Docker / Vercel）",
+        "recommendation": "坚持单文件静态 HTML + 可选 CDN Mermaid v12（离线优雅降级源码），彻底规避部署成本与配额停机风险（Issue #218）。"
+      },
+      {
+        "conflict": "强绑定云端 LLM API Key vs BYOA（自带 AI 工作台）零 Key 协作流",
+        "recommendation": "以 BYOA 三步流（collect → 工作台写出 agent_draft.json → assemble）作为默认主推路径，无头 httpx 多模型与 Ollama 作为可选进阶路径。"
+      }
+    ],
+    "target_architecture_mermaid": "flowchart LR\n  REPOS[\"2-6 个竞品 GitHub 仓库\"] --> COLLECT[\"repograft collect (REST API 2026-03-10 / 零克隆)\"]\n  COLLECT --> DATA[\"collected.json (目录树 / 源码切片 / Top Issues)\"]\n  COLLECT --> AUDIT[\"license_audit.json (确定性 SPDX 红绿灯)\"]\n  COLLECT --> BRIEF[\"AGENT_BRIEF.md\"]\n  DATA --> WORKBENCH[\"任意 AI 工作台 (BYOA / 0 API Key)\"]\n  BRIEF --> WORKBENCH\n  WORKBENCH --> DRAFT[\"agent_draft.json\"]\n  DATA --> ASSEMBLE[\"repograft assemble (防归档 + 洁净室护栏)\"]\n  AUDIT --> ASSEMBLE\n  DRAFT --> ASSEMBLE\n  ASSEMBLE --> HTML[\"report.html (单文件双语动效工作台)\"]\n  ASSEMBLE --> MD[\"BLUEPRINT.md (可执行规格书)\"]\n  ASSEMBLE --> JSON[\"fusion.json (结构化数据)\"]",
+    "next_step_spec_markdown": "### 实施步骤建议\n1. **锁定底座与采集层**：以无服务端依赖的 CLI 为主干，保持 `X-GitHub-Api-Version: 2026-03-10` 异步 REST 采集与 `max_chars_per_repo` 硬预算。\n2. **固化确定性合规护栏**：将 SPDX 两两矩阵、缺失协议黄灯提醒、已归档禁止做底座、GPL 强制 `design_inspiration` 全部收敛在纯 Python 引擎中。\n3. **落地 BYOA 零 Key 闭环**：交付 `collect` → `AGENT_BRIEF.md` → `assemble` 命令链，并附带 `skills/repograft/SKILL.md`。\n4. **打磨单文件双语交互工作台**：在离线 `report.html` 中提供维度矩阵、证据溯源、许可证红绿灯、实时重写 `SPEC.md`、中英文切换与离线回退架构图。"
+  }
+}

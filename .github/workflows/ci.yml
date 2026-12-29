@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ['3.11', '3.12', '3.13']
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Sync development environment
+        run: uv sync --dev --python ${{ matrix.python-version }}
+
+      - name: Run tests
+        run: uv run pytest -v
+
+      - name: Smoke test provider listing
+        run: uv run repograft providers
+
+      - name: Generate offline demo
+        run: uv run repograft demo --out ./ci-demo
+
+      - name: Verify demo artifacts
+        run: >-
+          uv run python -c "from pathlib import Path; p=Path('ci-demo'); required=['report.html','BLUEPRINT.md','fusion.json']; missing=[name for name in required if not (p/name).is_file() or (p/name).stat().st_size == 0]; assert not missing, f'Missing or empty demo artifacts: {missing}'"
