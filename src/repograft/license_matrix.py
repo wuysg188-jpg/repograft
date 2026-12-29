@@ -226,7 +226,7 @@ def repo_license_status(repo_lic: str | None, target_license: str = "MIT") -> tu
     return _target_rule(normalize_spdx(repo_lic), normalize_spdx(target_license))
 
 
-def audit_licenses(repo_licenses: dict[str, str], target_license: str = "MIT") -> dict:
+def audit_licenses(repo_licenses: dict[str, str], target_license: str = "MIT", output_language: str = "zh") -> dict:
     """Audit pairwise and target compatibility across repositories."""
     target = normalize_spdx(target_license)
     names = list(repo_licenses)
@@ -237,6 +237,8 @@ def audit_licenses(repo_licenses: dict[str, str], target_license: str = "MIT") -
     for a_name, b_name in combinations(names, 2):
         la, lb = canonical[a_name], canonical[b_name]
         status, rule, advice = _pair_rule(la, lb)
+        if output_language.strip().lower().startswith("en"):
+            advice = {"green": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files.", "yellow": "Review license obligations, copyright notices, and file or library boundary requirements before merging.", "red": "Do not merge source directly. Use clean-room reimplementation and perform a license review."}[status]
         overall = max(overall, levels[status])
         pairs.append(
             {

@@ -9,7 +9,7 @@ Each showcase is a 60-second "wow" run of the BYOA workflow: one `repograft coll
 ## Ground Rules
 
 - **Active pool only (verified 2026-12).** Never use archived repositories: `opencode-ai/opencode`, `RooCodeInc/Roo-Code`, `pingcap/ossinsight`.
-- **2–5 repos per showcase.** Every group below stays inside the verified pool.
+- **2–6 repos per showcase.** Every group below stays inside the verified pool.
 - **Zero API keys.** Everything is reproducible with BYOA; no hosted model or paid key is required.
 - **Exact v0.1 CLI surface.** Commands below use only shipped commands and flags.
 - **Reserve repo:** `cyclotruc/gitingest` is unused in these five groups and can fill a 5th slot or anchor a future deep-dive.

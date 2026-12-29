@@ -34,7 +34,7 @@ class _LenientModel(BaseModel):
 
 class ReportMeta(_LenientModel):
     tool: str = "RepoGraft"
-    version: str = "0.1.0"
+    version: str = "0.1.2"
     generated_at: str
     goal: str
     model_used: str

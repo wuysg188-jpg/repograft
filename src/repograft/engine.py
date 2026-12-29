@@ -12,7 +12,7 @@ from typing import Any, Protocol
 from pydantic import ValidationError
 
 from repograft import __tool_name__, __version__
-from repograft.collector import CollectedFile, CollectedIssue, CollectedRepo, collect_repos
+from repograft.collector import CollectedFile, CollectedIssue, CollectedRepo, collect_repos, parse_repo_ref
 from repograft.license_matrix import audit_licenses, normalize_spdx, repo_license_status
 from repograft.models import (
     ComparisonMatrix,
@@ -194,12 +194,21 @@ def _apply_stage2_guardrails(
     output_language: str,
 ) -> Stage2Synthesis:
     is_zh = output_language.strip().lower().startswith("zh")
-    archived_set = {r.full_name for r in collected if r.archived}
-    license_map = {r.full_name: r.license_spdx for r in collected}
+    canonical = {r.full_name.lower(): r.full_name for r in collected}
+    archived_set = {r.full_name.lower() for r in collected if r.archived}
+    license_map = {r.full_name.lower(): r.license_spdx for r in collected}
     bp = synthesis.blueprint
 
     # Guardrail 1: never allow an archived repo as recommended_base_repo
-    if bp.recommended_base_repo in archived_set:
+    base_key = str(bp.recommended_base_repo).strip().lower()
+    if base_key not in canonical and base_key != "greenfield":
+        original = bp.recommended_base_repo
+        bp.recommended_base_repo = _pick_fallback_base_repo(collected, synthesis.comparison_matrix)
+        note = (f" [确定性修正：推荐底座 {original} 不在已采集仓库中，已改选为 {bp.recommended_base_repo}。]" if is_zh else f" [Deterministic override: unknown base repo {original}; switched to {bp.recommended_base_repo}].")
+        bp.rationale = (bp.rationale.strip() + note).strip()
+    elif base_key in canonical:
+        bp.recommended_base_repo = canonical[base_key]
+    if bp.recommended_base_repo.lower() in archived_set:
         original = bp.recommended_base_repo
         fallback = _pick_fallback_base_repo(collected, synthesis.comparison_matrix)
         bp.recommended_base_repo = fallback
@@ -213,7 +222,13 @@ def _apply_stage2_guardrails(
     # Guardrail 2: enforce clean-room design_inspiration for red / clean_room_only licenses
     norm_target = normalize_spdx(target_license)
     for graft in bp.graft_plan:
-        repo_lic = license_map.get(graft.from_repo)
+        source_key = str(graft.from_repo).strip().lower()
+        if source_key not in canonical:
+            graft.graft_mode = "design_inspiration"
+            graft.license_note = (graft.license_note.strip() + (f" [确定性修正：来源仓库 {graft.from_repo} 不在已采集仓库中，已降级为设计借鉴。]" if is_zh else f" [Deterministic override: unknown source repo {graft.from_repo}; reduced to design inspiration.]")).strip()
+            continue
+        graft.from_repo = canonical[source_key]
+        repo_lic = license_map.get(source_key)
         if repo_lic is None:
             continue
         status, rule, advice = repo_license_status(repo_lic, norm_target)
@@ -246,6 +261,11 @@ async def run_analysis(
     cleaned_goal = goal.strip()
     if not cleaned_goal:
         raise ValueError("goal must be a non-empty string.")
+    if not 2 <= len(repo_refs) <= 6:
+        raise ValueError("Please provide between 2 and 6 GitHub repositories to compare.")
+    normalized_refs = [parse_repo_ref(ref)[0].lower() + "/" + parse_repo_ref(ref)[1].lower() for ref in repo_refs]
+    if len(set(normalized_refs)) != len(normalized_refs):
+        raise ValueError("Repository list contains duplicates (case-insensitive).")
     if len(repo_refs) < 2 or len(repo_refs) > 6:
         raise ValueError("Please provide between 2 and 6 GitHub repositories to compare.")
 
@@ -261,6 +281,7 @@ async def run_analysis(
     license_audit_dict = audit_licenses(
         {r.full_name: r.license_spdx for r in collected},
         target_license=target_license,
+        output_language=output_language,
     )
     license_audit = LicenseAudit.model_validate(license_audit_dict)
 
@@ -923,6 +944,7 @@ async def collect_workspace(
     license_audit_dict = audit_licenses(
         {r.full_name: r.license_spdx for r in collected},
         target_license=norm_target,
+        output_language=output_language,
     )
 
     target_dir = Path(out_dir)
@@ -969,11 +991,16 @@ def assemble_from_draft(
     """Assemble a validated, guardrailed FusionReport from a workbench AI's draft."""
     parsed = extract_json_object(draft_raw_text)
     raw_repos = list(collected_bundle.get("repos") or [])
+    if not 2 <= len(raw_repos) <= 6:
+        raise ValueError("collected_bundle 必须包含 2–6 个仓库")
     if not raw_repos:
         raise ValueError("collected_bundle contains no repositories under 'repos'.")
     collected = [_repo_from_bundle_entry(entry) for entry in raw_repos if isinstance(entry, dict)]
     if not collected:
         raise ValueError("collected_bundle contains no valid repository records.")
+    names = [r.full_name.lower() for r in collected]
+    if len(set(names)) != len(names):
+        raise ValueError("collected_bundle contains duplicate repositories (case-insensitive).")
 
     goal = str(collected_bundle.get("goal") or "").strip()
     if not goal:

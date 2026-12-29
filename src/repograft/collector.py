@@ -238,7 +238,7 @@ def _headers(token: str | None) -> dict[str, str]:
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": API_VERSION,
-        "User-Agent": "RepoGraft/0.1.0",
+        "User-Agent": "RepoGraft/0.1.2",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -251,23 +251,46 @@ class _GitHubClient:
 
     async def get(self, path: str, **params: Any) -> Any:
         url = path if path.startswith("http") else f"{API_ROOT}{path}"
-        try:
-            async with self.semaphore:
-                response = await self.client.get(url, params=params or None)
-        except httpx.TimeoutException as exc:
-            raise CollectorError(f"GitHub 请求超时: {url}") from exc
-        except httpx.RequestError as exc:
-            raise CollectorError(f"GitHub 网络请求失败: {exc}") from exc
-        if response.status_code in {403, 429}:
+        for attempt in range(3):
+            try:
+                async with self.semaphore:
+                    response = await self.client.get(url, params=params or None)
+            except httpx.TimeoutException as exc:
+                if attempt < 2:
+                    await asyncio.sleep(0.5 * (2**attempt))
+                    continue
+                raise CollectorError(f"GitHub 请求超时: {url}") from exc
+            except httpx.RequestError as exc:
+                if attempt < 2:
+                    await asyncio.sleep(0.5 * (2**attempt))
+                    continue
+                raise CollectorError(f"GitHub 网络请求失败: {exc}") from exc
+            if response.status_code == 301:
+                raise CollectorError(f"GitHub 资源已改名或转移（HTTP 301），请使用新仓库地址: {url}")
+            if response.status_code in {429, 500, 502, 503, 504} or (
+                response.status_code == 403 and "secondary rate limit" in response.text.lower()
+            ):
+                if attempt < 2:
+                    retry_after = response.headers.get("retry-after")
+                    delay = float(retry_after) if retry_after and retry_after.isdigit() else 0.5 * (2**attempt)
+                    await asyncio.sleep(min(delay, 30))
+                    continue
+            break
+        if response.status_code == 403:
+            body = response.text.lower()
+            if "rate limit" not in body and "abuse" not in body and "secondary" not in body:
+                raise CollectorError(f"GitHub 拒绝访问（HTTP 403），可能是仓库权限或组织策略限制: {url}")
             reset = response.headers.get("x-ratelimit-reset")
+            retry_after = response.headers.get("retry-after")
             detail = (
                 datetime.fromtimestamp(int(reset), tz=timezone.utc).isoformat()
                 if reset and reset.isdigit()
                 else "未知"
             )
-            raise RateLimitError(
-                f"GitHub API 限流（HTTP {response.status_code}），重置时间: {detail}。请设置 GITHUB_TOKEN。"
-            )
+            wait = f"Retry-After={retry_after}s" if retry_after else f"重置时间: {detail}"
+            raise RateLimitError(f"GitHub API 限流（HTTP 403），{wait}。请设置免费 GITHUB_TOKEN 或等待后重试。")
+        if response.status_code == 429:
+            raise RateLimitError("GitHub API 返回 429，已重试 3 次仍受限。请等待后重试，或设置免费 GITHUB_TOKEN。")
         if response.status_code == 404:
             raise NotFoundError(f"GitHub 资源不存在或无权限访问: {url}")
         if response.status_code == 410:
@@ -407,14 +430,19 @@ async def collect_repos(
     max_files: int = 12,
     max_chars_per_repo: int = 36000,
 ) -> list[CollectedRepo]:
+    # Low-level collector also serves single-repository unit/integration callers.
+    # Public engine/CLI workflows enforce the product-level 2–6 contract.
     if not repo_refs:
         return []
     if max_files < 0 or max_chars_per_repo < 0:
         raise ValueError("max_files 和 max_chars_per_repo 必须为非负整数")
     token = token or os.getenv("GITHUB_TOKEN")
     parsed = [parse_repo_ref(ref) for ref in repo_refs]
+    normalized = [f"{o}/{r}".lower() for o, r in parsed]
+    if len(set(normalized)) != len(normalized):
+        raise ValueError("仓库列表包含重复项（大小写不敏感）")
     semaphore = asyncio.Semaphore(min(8, max(1, len(parsed))))
-    async with httpx.AsyncClient(headers=_headers(token), timeout=httpx.Timeout(30.0)) as http_client:
+    async with httpx.AsyncClient(headers=_headers(token), timeout=httpx.Timeout(30.0), follow_redirects=True) as http_client:
         github = _GitHubClient(http_client, semaphore)
         return await asyncio.gather(
             *[

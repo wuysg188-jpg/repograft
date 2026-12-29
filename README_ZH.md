@@ -4,15 +4,19 @@
 
 [English](README.md) | [简体中文](README_ZH.md)
 
-RepoGraft 是一个多开源项目拆解与融合蓝图工具。输入几个候选仓库和你的目标，它免 clone 采集真实证据（目录树、核心源码、高赞 Issues、许可证），交给你正在用的任意 AI 工作台分析，再由确定性引擎合成一份可交互的“取长补短”融合蓝图——全程可以 **0 个 API Key**。
+一次跑 4 个以上仓库建议配置免费的 `GITHUB_TOKEN`，因为 GitHub 匿名 API 限额为每小时 60 次。
+
+RepoGraft 是一个多开源项目拆解与融合蓝图工具。输入 2–6 个候选仓库和你的目标，它免 clone 采集真实证据（目录树、核心源码、高赞 Issues、许可证），交给你正在用的任意 AI 工作台分析，再由确定性引擎合成一份可交互的“取长补短”融合蓝图——全程可以 **0 个 API Key**。
 
 `Python 3.11+` · `零厂商 SDK` · `单文件离线报告` · `自带标准 Agent Skill`
+
+**[▶ 在线 Demo（GitHub Pages）](https://wuysg188-jpg.github.io/repograft/)** · [Showcase 01：仓库智能工具横评](https://wuysg188-jpg.github.io/repograft/demos/01-repo-intelligence/)（Showcase 02–05 规划中，欢迎开 demo-request Issue 投票）
 
 ## 为什么需要它
 
 选型和复用开源项目时，常见的做法与翻车姿势：
 
-| 常见做法 | 典型翻车 | RepoGraft v0.1 的做法 |
+| 常见做法 | 典型翻车 | RepoGraft 的做法 |
 | --- | --- | --- |
 | 只看 Star 数和 README | 高 Star 仓库可能已归档、协议不兼容 | 实采元信息 + Top Issues；已归档仓库确定性拦截，禁止做底座 |
 | 手动 clone 逐仓读码 | 几小时起步，核心代码看不完 | 免 clone，纯 GitHub REST API 采集目录树 + 精选源码 + 高赞 Issues |

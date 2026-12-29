@@ -4,7 +4,7 @@
 
 ### Take the best. Graft the rest.
 
-**Dissect 2–5 competing GitHub repositories and synthesize one best-of-all-worlds fusion blueprint — with zero API keys, zero local clones, and a click-to-copy SPEC.md.**
+**Dissect 2–6 competing GitHub repositories and synthesize one best-of-all-worlds fusion blueprint — with zero API keys, zero local clones, and a click-to-copy SPEC.md.**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](#quick-start)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3DA639?logo=opensourceinitiative&logoColor=white)](#license)
@@ -12,11 +12,13 @@
 [![BYOA ready](https://img.shields.io/badge/BYOA-bring%20your%20own%20agent-0EA5E9)](#5-core-superpowers)
 [![Agent Skill](https://img.shields.io/badge/agent%20skill-agentskills.io-4F46E5)](#agent-skill-integration)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0891B2)](#quick-start)
-[![Version](https://img.shields.io/badge/version-v0.1-111827)](#roadmap)
+[![Version](https://img.shields.io/badge/version-v0.1.2-111827)](#roadmap)
 
 [![▶ Live Demo — GitHub Pages](https://img.shields.io/badge/%E2%96%B6%20LIVE%20DEMO-GitHub%20Pages-22C55E?style=for-the-badge)](https://wuysg188-jpg.github.io/repograft/)
 
 [English](README.md) | [简体中文](README_ZH.md)
+
+For runs with 4 or more repositories, we recommend a free `GITHUB_TOKEN` because anonymous GitHub API access is limited to 60 requests per hour.
 
 </div>
 
@@ -33,11 +35,11 @@ npx skills add wuysg188-jpg/repograft -g -y
 
 Star counts tell you what is popular. They do not tell you what to copy, what to avoid, or what is legally safe to merge.
 
-RepoGraft reads 2–5 competing repositories against one concrete goal and returns a defensible fusion plan: what to take from each, what to leave behind, and why.
+RepoGraft reads 2–6 competing repositories against one concrete goal and returns a defensible fusion plan: what to take from each, what to leave behind, and why.
 
 | | Star-count comparison | Single-repo AI chats | **RepoGraft** |
 |---|---|---|---|
-| **Input** | 2–5 repos, read side-by-side by hand | One repo per chat | 2–5 competing repos + one goal |
+| **Input** | 2–6 repos, read side-by-side by hand | One repo per chat | 2–6 competing repos + one goal |
 | **Output** | Opinion thread or star spreadsheet | A chat reply that disappears | `report.html` + `BLUEPRINT.md` + `fusion.json`, reproducible |
 | **Evidence** | Star counts and vibes | Repo-local, per session | Strengths with linked `evidence_files`; pitfalls tagged `issue` / `code` / `architecture` |
 | **Licenses** | "Looks like MIT?" | Usually ignored | Deterministic SPDX pair-by-pair traffic light + GPL clean-room rewrite |
@@ -167,7 +169,7 @@ skills/
 
 ```mermaid
 flowchart LR
-    INPUT["2-5 competing GitHub repos"] --> COLLECT["repograft collect --goal ... --out ./work"]
+    INPUT["2-6 competing GitHub repos"] --> COLLECT["repograft collect --goal ... --out ./work"]
     COLLECT --> F1["collected.json"]
     COLLECT --> F2["license_audit.json"]
     COLLECT --> F3["AGENT_BRIEF.md"]
@@ -195,12 +197,12 @@ The deterministic path (`collect` → `assemble`) never needs a model. The optio
 | # | Showcase | Track | Repos | Demo |
 |---|---|---|---|---|
 | 01 | **Repo Intelligence, Fused** (self-bootstrap) | Repository analysis | `yamadashy/repomix` · `AsyncFuncAI/deepwiki-open` · `QuantaAlpha/RepoMaster` · `arun-gupta/repo-pulse` | [Open ↗](https://wuysg188-jpg.github.io/repograft/demos/01-repo-intelligence/) |
-| 02 | **Coding Agents Head-to-Head** | Open-source coding agents | `anomalyco/opencode` · `OpenHands/OpenHands` · `cline/cline` · `Aider-AI/aider` | [Open ↗](https://wuysg188-jpg.github.io/repograft/demos/02-coding-agents/) |
-| 03 | **Agent Orchestration Core** | Agent orchestration | `langchain-ai/langgraph` · `crewaiInc/crewai` · `pydantic/pydantic-ai` | [Open ↗](https://wuysg188-jpg.github.io/repograft/demos/03-agent-orchestration/) |
-| 04 | **Agentic Web Stack** | Browser & scraping | `browser-use/browser-use` · `firecrawl/firecrawl` · `unclecode/crawl4ai` | [Open ↗](https://wuysg188-jpg.github.io/repograft/demos/04-agentic-web-stack/) |
-| 05 | **Agent Memory Layer** | Agent memory | `mem0ai/mem0` · `letta-ai/letta` | [Open ↗](https://wuysg188-jpg.github.io/repograft/demos/05-agent-memory/) |
+| 02 | **Coding Agents Head-to-Head** | Open-source coding agents | `anomalyco/opencode` · `OpenHands/OpenHands` · `cline/cline` · `Aider-AI/aider` | Planned — vote via Issues |
+| 03 | **Agent Orchestration Core** | Agent orchestration | `langchain-ai/langgraph` · `crewaiInc/crewai` · `pydantic/pydantic-ai` | Planned — vote via Issues |
+| 04 | **Agentic Web Stack** | Browser & scraping | `browser-use/browser-use` · `firecrawl/firecrawl` · `unclecode/crawl4ai` | Planned — vote via Issues |
+| 05 | **Agent Memory Layer** | Agent memory | `mem0ai/mem0` · `letta-ai/letta` | Planned — vote via Issues |
 
-> Demo links target GitHub Pages under `wuysg188-jpg` (Showcase 01 is bundled in `docs/demos/`). Every showcase's copy-paste `collect` commands, bilingual goals, and star hooks live in [`docs/DEMO_SHOWCASE_PLAN.md`](docs/DEMO_SHOWCASE_PLAN.md).
+> Showcase 01 is live on GitHub Pages today; 02–05 are planned and will be published one by one — open a demo-request issue to vote for the next track. Every showcase's copy-paste `collect` commands and bilingual goals live in [`docs/DEMO_SHOWCASE_PLAN.md`](docs/DEMO_SHOWCASE_PLAN.md).
 
 ---
 
@@ -218,6 +220,13 @@ The deterministic path (`collect` → `assemble`) never needs a model. The optio
 - Single-file interactive `report.html` with Live Graft Builder and `SPEC.md` export.
 - Standard agent skill at `skills/repograft/SKILL.md` (`agentskills.io`, 2026).
 - Native support for Windows, macOS, and Linux.
+
+### v0.1.1 — launch-readiness fixes
+
+- Showcase table only links to published demos (01 live; 02–05 planned, vote via Issues).
+- Repository-count wording unified at 2–6 everywhere, matching the engine.
+- Install instructions only use paths that work today (`uvx --from git+...`, `npx skills add`); PyPI is not published yet.
+- Added [CHANGELOG.md](CHANGELOG.md).
 
 ### v0.2 — planned & exploring
 

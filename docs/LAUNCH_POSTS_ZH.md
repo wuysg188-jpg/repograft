@@ -3,7 +3,7 @@
 > **发布前确认清单**：
 > 1. GitHub 仓库地址：`https://github.com/wuysg188-jpg/repograft`（已填入）；
 > 2. GitHub Pages 在线 Demo：`https://wuysg188-jpg.github.io/repograft/`（开启 Pages 后生效）；
-> 3. 安装命令中的 PyPI 包名 `repograft`（若首发尚未上架 PyPI，请改为源码安装命令）；
+> 3. 安装命令统一用 `uvx --from git+https://github.com/wuysg188-jpg/repograft.git` 或 `npx skills add wuysg188-jpg/repograft -g -y`（尚未上 PyPI，不要写 pip install）；
 > 4. 周刊投稿建议附 1 张 `report.html` 实际截图（本文档不放虚构图片链接）；
 > 5. 各帖署名按社区账号习惯自行补充。
 >
@@ -99,7 +99,7 @@ v0.1 采集源仅 GitHub；蓝图质量取决于接力工作台的能力；报�
 
 - 仓库：https://github.com/wuysg188-jpg/repograft
 - 在线 Demo：https://wuysg188-jpg.github.io/repograft/
-- 30 秒验证：`pip install repograft && repograft demo --open`
+- 30 秒验证：`uvx --from git+https://github.com/wuysg188-jpg/repograft.git repograft demo --open`（尚未上 PyPI，不要写 pip install）
 
 如果你最近正在做开源选型，欢迎拿真实仓库跑一遍，把不同意见和翻车案例发到 Issues。
 

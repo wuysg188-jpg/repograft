@@ -14,7 +14,7 @@ compatibility: >-
   Works with zero LLM API keys inside any AI coding workbench.
 metadata:
   author: wuysg188-jpg
-  version: "0.1.0"
+  version: "0.1.2"
   spec: agentskills.io/2026
 ---
 
@@ -61,7 +61,7 @@ Outputs in `./repograft-work`:
 - `license_audit.json` — deterministic SPDX pairwise & target compatibility audit.
 - `AGENT_BRIEF.md` — structured reasoning brief and locked JSON schema.
 
-*(Optional: if `GITHUB_TOKEN` is already set in the environment, the collector uses it automatically to raise rate limits.)*
+*(Optional: if `GITHUB_TOKEN` is already set in the environment, the collector uses it automatically to raise rate limits. For four or more repositories, a free `GITHUB_TOKEN` is recommended because anonymous GitHub API access is limited to 60 requests per hour.)*
 
 ### Step 2: Analyze & Write `./repograft-work/agent_draft.json`
 
