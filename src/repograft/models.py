@@ -34,7 +34,7 @@ class _LenientModel(BaseModel):
 
 class ReportMeta(_LenientModel):
     tool: str = "RepoGraft"
-    version: str = "0.1.2"
+    version: str = "0.1.3"
     generated_at: str
     goal: str
     model_used: str
@@ -130,6 +130,8 @@ class RepoReport(_LenientModel):
     architecture_style: str = ""
     strengths: list[StrengthItem] = Field(default_factory=list)
     pitfalls: list[PitfallItem] = Field(default_factory=list)
+    collected_file_count: int = 0
+    tree_truncated: bool = False
 
 
 class LicensePair(_LenientModel):

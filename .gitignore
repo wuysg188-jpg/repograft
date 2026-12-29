@@ -21,6 +21,8 @@ htmlcov/
 .env.*
 
 # Generated outputs
+work/
+out/
 repograft-out/
 repograft-demo/
 repograft-work/

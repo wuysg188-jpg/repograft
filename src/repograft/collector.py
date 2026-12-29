@@ -18,7 +18,7 @@ import httpx
 API_VERSION = "2026-03-10"
 API_ROOT = "https://api.github.com"
 MAX_TREE_PATHS_EXPORT = 200
-_EXCLUDED_PARTS = {"node_modules", ".git", "dist", "build", "__pycache__", ".venv", "venv"}
+_EXCLUDED_PARTS = {"node_modules", ".git", "dist", "build", "__pycache__", ".venv", "venv", ".agents"}
 _BINARY_EXTENSIONS = {
     ".png",
     ".jpg",
@@ -192,21 +192,22 @@ def _is_excluded(path: str) -> bool:
 def select_key_files(tree_paths: list[str], max_files: int = 12) -> list[str]:
     if max_files <= 0:
         return []
-    candidates = sorted(
-        {p.replace("\\", "/").strip("/") for p in tree_paths if p and not _is_excluded(p)}
-    )
+    candidates = {p.replace("\\", "/").strip("/") for p in tree_paths if p and not _is_excluded(p)}
 
     def score(path: str) -> tuple[int, int, str]:
         lower, name = path.lower(), PurePosixPath(path).name.lower()
         points = 0
         if name in {"readme", "readme.md", "readme.rst", "readme.txt"}:
-            points += 2000
+            points += 2400 if len(PurePosixPath(path).parts) == 1 else -500
         if name in {"pyproject.toml", "package.json", "cargo.toml", "go.mod"}:
             points += 1800
         if name in {"cli.py", "main.py", "__init__.py", "index.ts", "index.js", "app.py"}:
             points += 1500
-        if set(PurePosixPath(path).parts[:-1]) & {"src", "core", "engine", "agent", "lib"}:
-            points += 400
+        parts = PurePosixPath(path).parts
+        if set(parts[:-1]) & {"src", "core", "engine", "agent", "lib"}:
+            points += 700
+        if any(part.lower() in {"tests", "test", "fixtures", "examples", "example", "website", "docs", "doc"} for part in parts[:-1]):
+            points -= 1200
         if lower.endswith(
             (
                 ".py",
@@ -231,14 +232,32 @@ def select_key_files(tree_paths: list[str], max_files: int = 12) -> list[str]:
             points += 100
         return (-points, len(PurePosixPath(path).parts), path)
 
-    return sorted(candidates, key=score)[:max_files]
+    ordered = sorted(candidates, key=score)
+    # Reserve slots for root documentation and manifests when present.
+    required = [p for p in ordered if len(PurePosixPath(p).parts) == 1 and (
+        PurePosixPath(p).name.lower() in {"readme", "readme.md", "readme.rst", "readme.txt"}
+        or PurePosixPath(p).name.lower() in {"pyproject.toml", "package.json", "cargo.toml", "go.mod"}
+    )]
+    ordered = required + [p for p in ordered if p not in required]
+    # Keep exactly one README (translations and subdirectory READMEs are noise).
+    selected: list[str] = []
+    for path in ordered:
+        name = PurePosixPath(path).name.lower()
+        if name.startswith("readme") and any(
+            PurePosixPath(p).name.lower().startswith("readme") for p in selected
+        ):
+            continue
+        selected.append(path)
+        if len(selected) >= max_files:
+            break
+    return selected
 
 
 def _headers(token: str | None) -> dict[str, str]:
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": API_VERSION,
-        "User-Agent": "RepoGraft/0.1.2",
+        "User-Agent": "RepoGraft/0.1.3",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -348,11 +367,18 @@ async def _collect_one(
     clean_paths = sorted(
         {p.replace("\\", "/").strip("/") for p in paths if p and not _is_excluded(p)}
     )
-    result.tree_paths = clean_paths[:MAX_TREE_PATHS_EXPORT]
+    result.tree_paths = sorted(
+        clean_paths, key=lambda p: (len(PurePosixPath(p).parts), p)
+    )[:MAX_TREE_PATHS_EXPORT]
 
     selected = select_key_files(clean_paths, max_files)
     readme = next(
-        (p for p in clean_paths if PurePosixPath(p).name.lower().startswith("readme")),
+        (
+            p
+            for p in clean_paths
+            if len(PurePosixPath(p).parts) == 1
+            and PurePosixPath(p).name.lower() in {"readme", "readme.md", "readme.rst", "readme.txt"}
+        ),
         None,
     )
     if readme and readme not in selected and max_files:

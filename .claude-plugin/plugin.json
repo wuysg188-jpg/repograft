@@ -1,6 +1,6 @@
 {
   "name": "repograft",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Dissect 2–6 competing GitHub repos, expose real issue pitfalls & SPDX license conflicts, and open an interactive Fusion Blueprint workbench directly from chat (Zero API Keys).",
   "author": {
     "name": "wuysg188-jpg",

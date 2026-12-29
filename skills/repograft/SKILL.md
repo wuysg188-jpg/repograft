@@ -14,7 +14,7 @@ compatibility: >-
   Works with zero LLM API keys inside any AI coding workbench.
 metadata:
   author: wuysg188-jpg
-  version: "0.1.2"
+  version: "0.1.3"
   spec: agentskills.io/2026
 ---
 

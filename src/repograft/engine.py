@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import warnings
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -323,6 +324,8 @@ async def run_analysis(
             architecture_style=dis.architecture_style,
             strengths=dis.strengths,
             pitfalls=dis.pitfalls,
+            collected_file_count=len(repo.files),
+            tree_truncated=repo.tree_truncated,
         )
         for repo, dis in zip(collected, dissections)
     ]
@@ -349,7 +352,7 @@ def build_sample_demo_report() -> FusionReport:
         RepoReport(
             full_name="yamadashy/repomix",
             url="https://github.com/yamadashy/repomix",
-            stars=29700,
+            stars=30199,
             forks=1500,
             language="TypeScript",
             license_spdx="MIT",
@@ -391,7 +394,7 @@ def build_sample_demo_report() -> FusionReport:
         RepoReport(
             full_name="AsyncFuncAI/deepwiki-open",
             url="https://github.com/AsyncFuncAI/deepwiki-open",
-            stars=18700,
+            stars=18678,
             forks=1850,
             language="Python",
             license_spdx="MIT",
@@ -433,10 +436,10 @@ def build_sample_demo_report() -> FusionReport:
         RepoReport(
             full_name="QuantaAlpha/RepoMaster",
             url="https://github.com/QuantaAlpha/RepoMaster",
-            stars=2600,
+            stars=561,
             forks=290,
             language="Python",
-            license_spdx="Apache-2.0",
+            license_spdx="UNKNOWN",
             last_pushed="2026-11-30T12:00:00Z",
             archived=False,
             summary="构建函数调用图与模块依赖树，帮助 AI Agent 探索并复用 GitHub 仓库组件。",
@@ -468,10 +471,10 @@ def build_sample_demo_report() -> FusionReport:
         RepoReport(
             full_name="arun-gupta/repo-pulse",
             url="https://github.com/arun-gupta/repo-pulse",
-            stars=850,
+            stars=2,
             forks=110,
             language="TypeScript",
-            license_spdx="MIT",
+            license_spdx="Apache-2.0",
             last_pushed="2026-12-15T15:00:00Z",
             archived=False,
             summary="多维度量化评估并对比开源仓库健康度（活跃度、安全、文档与社区信号）。",
@@ -1009,13 +1012,11 @@ def assemble_from_draft(
     target_license = normalize_spdx(str(collected_bundle.get("target_license") or "MIT"))
     output_language = str(collected_bundle.get("output_language") or "zh")
 
+    recomputed_audit = audit_licenses({r.full_name: r.license_spdx for r in collected}, target_license=target_license)
     raw_audit = collected_bundle.get("license_audit")
-    if isinstance(raw_audit, dict) and raw_audit:
-        license_audit = LicenseAudit.model_validate(raw_audit)
-    else:
-        license_audit = LicenseAudit.model_validate(
-            audit_licenses({r.full_name: r.license_spdx for r in collected}, target_license=target_license)
-        )
+    if isinstance(raw_audit, dict) and raw_audit != recomputed_audit:
+        warnings.warn("collected license_audit 不可信，已按仓库许可证重算并覆盖", UserWarning)
+    license_audit = LicenseAudit.model_validate(recomputed_audit)
 
     # Accept standard agent_draft.json ('repos_dissection') or full FusionReport JSON ('repos')
     raw_dissections = parsed.get("repos_dissection")
@@ -1040,8 +1041,28 @@ def assemble_from_draft(
             candidate["full_name"] = repo.full_name
             dis = Stage1Dissection.model_validate(candidate)
         else:
+            warnings.warn(f"仓库 {repo.full_name} 缺少 dissection，已使用空占位", UserWarning)
             dis = Stage1Dissection(full_name=repo.full_name)
         dissections.append(_ensure_archived_pitfall(repo, dis, output_language))
+
+    # Reject invented evidence paths at the assembly boundary.
+    for repo in collected:
+        available = {f.path for f in repo.files} | set(repo.tree_paths)
+        item = by_exact.get(repo.full_name) or by_lower.get(repo.full_name.lower()) or {}
+        for strength in item.get("strengths", []) if isinstance(item, dict) else []:
+            for path in strength.get("evidence_files", []) if isinstance(strength, dict) else []:
+                if path not in available:
+                    raise ValueError(f"evidence_files 引用了未采集路径 {repo.full_name}:{path}")
+    blueprint_raw = parsed.get("blueprint") if isinstance(parsed.get("blueprint"), dict) else {}
+    for graft in blueprint_raw.get("graft_plan", []):
+        if not isinstance(graft, dict):
+            continue
+        source = str(graft.get("from_repo") or "")
+        repo = next((r for r in collected if r.full_name.lower() == source.lower()), None)
+        available = ({f.path for f in repo.files} | set(repo.tree_paths)) if repo else set()
+        for path in graft.get("reference_files", []):
+            if path not in available:
+                raise ValueError(f"reference_files 引用了未采集路径 {source}:{path}")
 
     synthesis = Stage2Synthesis.model_validate(
         {
@@ -1065,6 +1086,8 @@ def assemble_from_draft(
             architecture_style=dis.architecture_style,
             strengths=dis.strengths,
             pitfalls=dis.pitfalls,
+            collected_file_count=len(repo.files),
+            tree_truncated=repo.tree_truncated,
         )
         for repo, dis in zip(collected, dissections)
     ]

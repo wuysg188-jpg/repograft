@@ -239,7 +239,6 @@ def audit_licenses(repo_licenses: dict[str, str], target_license: str = "MIT", o
         status, rule, advice = _pair_rule(la, lb)
         if output_language.strip().lower().startswith("en"):
             advice = {"green": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files.", "yellow": "Review license obligations, copyright notices, and file or library boundary requirements before merging.", "red": "Do not merge source directly. Use clean-room reimplementation and perform a license review."}[status]
-        overall = max(overall, levels[status])
         pairs.append(
             {
                 "repo_a": a_name,

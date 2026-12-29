@@ -3175,6 +3175,7 @@ const REPORT_DATA = {{ report_json | safe }};
           '<span class="mini-stat mini-stat-license">' + icon('scale', 11) + '<span>' + escapeHtml(license) + '</span></span>' +
         '</div>' +
         '<div class="repo-card-foot"><span>' + escapeHtml(t('lastPush') + formatDate(repo.last_pushed)) + '</span></div>' +
+        '<div class="repo-card-foot sampling-note"><span>' + escapeHtml('采集文件 ' + String(repo.collected_file_count || 0) + '，目录树截断=' + (repo.tree_truncated ? '是' : '否') + ' / Collected files ' + String(repo.collected_file_count || 0) + ', tree truncated=' + (repo.tree_truncated ? 'yes' : 'no')) + '</span></div>' +
       '</a>';
     }).join('');
   }

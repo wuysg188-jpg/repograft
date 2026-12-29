@@ -12,7 +12,7 @@
 [![BYOA ready](https://img.shields.io/badge/BYOA-bring%20your%20own%20agent-0EA5E9)](#5-core-superpowers)
 [![Agent Skill](https://img.shields.io/badge/agent%20skill-agentskills.io-4F46E5)](#agent-skill-integration)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0891B2)](#quick-start)
-[![Version](https://img.shields.io/badge/version-v0.1.2-111827)](#roadmap)
+[![Version](https://img.shields.io/badge/version-v0.1.3-111827)](#roadmap)
 
 [![▶ Live Demo — GitHub Pages](https://img.shields.io/badge/%E2%96%B6%20LIVE%20DEMO-GitHub%20Pages-22C55E?style=for-the-badge)](https://wuysg188-jpg.github.io/repograft/)
 

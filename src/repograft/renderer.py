@@ -62,6 +62,8 @@ def render_blueprint_markdown(report: FusionReport) -> str:
         )
         if repo.summary:
             lines.append(f"  - {repo.summary}")
+        sampling = f"采集文件 {repo.collected_file_count}，目录树截断={'是' if repo.tree_truncated else '否'} / Collected files {repo.collected_file_count}, tree truncated={'yes' if repo.tree_truncated else 'no'}"
+        lines.append(f"  - {sampling}")
     lines.append("")
 
     lines.append("## License Compatibility Audit")

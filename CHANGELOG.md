@@ -3,6 +3,15 @@
 All notable changes to RepoGraft are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-29
+
+### Fixed
+
+- Prioritized root README, manifests, and source entry points in evidence sampling.
+- Rejected invented evidence paths and recomputed license audits during assemble.
+- Made license compatibility overall status directional against the target license.
+- Aligned the offline demo metadata with Showcase 01 and added sampling-boundary safeguards.
+
 ## [0.1.2] - 2026-12-29
 
 ### Fixed
