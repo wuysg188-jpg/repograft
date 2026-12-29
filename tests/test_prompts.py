@@ -75,6 +75,14 @@ def test_extract_json_object_variants():
     # BOM prefix
     assert extract_json_object('\ufeff{"bom": true}') == {"bom": True}
 
+    # Pure JSON containing literal <think> inside a string value must not be truncated
+    literal_think = '{"nested": {"x": 1}, "note": "strip <think> blocks safely", "tail": true}'
+    assert extract_json_object(literal_think) == {
+        "nested": {"x": 1},
+        "note": "strip <think> blocks safely",
+        "tail": True,
+    }
+
 
 def test_extract_json_object_errors():
     with pytest.raises(ValueError, match="空字符串"):

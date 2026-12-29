@@ -473,6 +473,15 @@ def extract_json_object(raw_text: str) -> dict:
     if not text:
         raise ValueError("extract_json_object: 输入为空字符串，无法提取 JSON 对象。")
 
+    if text.startswith("{") and text.endswith("}"):
+        try:
+            direct = json.loads(text)
+        except json.JSONDecodeError:
+            pass
+        else:
+            if isinstance(direct, dict):
+                return direct
+
     variants, think_count = _think_stripped_variants(text)
     fence_count = sum(len(_FENCE_RE.findall(v)) for v in variants)
 
