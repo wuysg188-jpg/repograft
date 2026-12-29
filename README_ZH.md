@@ -44,32 +44,43 @@ RepoGraft 是一个多开源项目拆解与融合蓝图工具。输入几个候�
 
 ## 30 秒上手
 
-安装（Python 3.11+，任选其一）：
+### 方式一：工作台一键安装 Skill，说话就能用（推荐，类 ponytail 体验）
+
+装一次之后，**不用再敲命令行、不用手动拖文件**，直接在 AI 工作台对话框里说人话即可：
 
 ```bash
-uv tool install repograft # 推荐：uv 隔离安装 CLI
-pipx install repograft    # 或用 pipx
-# 或
-pip install repograft
+# 通用安装（支持 Antigravity / Cursor / WorkBuddy / OpenCode / Claude Code / Codex 等 20+ 工具）
+npx skills add wuysg188-jpg/repograft -g -y
 ```
 
-源码安装：
+原生插件安装（可选）：
+- **Claude Code**：依次发送 `/plugin marketplace add wuysg188-jpg/repograft` 和 `/plugin install repograft@repograft`
+- **Codex CLI / Desktop**：
+  ```bash
+  codex plugin marketplace add wuysg188-jpg/repograft
+  codex plugin add repograft@repograft
+  ```
+
+装完直接在工作台里说：
+> 「用 repograft 拆解对比 `yamadashy/repomix` 和 `AsyncFuncAI/deepwiki-open`，帮我取长补短。」
+
+AI 会自动通过自带零依赖启动器 `skills/repograft/scripts/repograft_run.py`（优先调用本机 `repograft`，未装则自动 `uvx` 拉取）完成采集 → 读取证据分析 → 写入草稿 → 确定性合规合成 → **自动弹出双语交互工作台 `report.html`**，全程零 API Key、零命令行来回切换。
+
+### 方式二：1 秒离线 Demo / 手动 CLI 安装（Python 3.11+）
 
 ```bash
+# 免安装直接预览内置示例（推荐）
+uvx --from git+https://github.com/wuysg188-jpg/repograft.git repograft demo --open
+
+# 或全局安装 CLI
+uv tool install git+https://github.com/wuysg188-jpg/repograft.git
+# 或从源码安装
 git clone https://github.com/wuysg188-jpg/repograft.git
 cd repograft
 pip install -e .
 ```
 
-### 方式一：离线 Demo（0 网络、0 Key）
-
-```bash
-repograft demo --open
-```
-
-1 秒打开内置示例工作台，先看产出长什么样，再决定要不要接自己的仓库。
-
-### 方式二：零 API Key 工作台流（主推）
+### 方式三：手动 BYOA 三步流（适合自定义脚本 / 工作台）
 
 ```bash
 # 1) 免 clone 采集：纯免费 GitHub REST API，无需 git clone
@@ -86,7 +97,7 @@ repograft assemble ./work/collected.json ./work/agent_draft.json --out ./out --o
 # 产出 ./out/report.html + BLUEPRINT.md + fusion.json
 ```
 
-### 方式三：无头 API / Ollama（可选）
+### 方式四：无头 API / Ollama（可选）
 
 ```bash
 repograft providers    # 查看内置 2026-12 模型预设

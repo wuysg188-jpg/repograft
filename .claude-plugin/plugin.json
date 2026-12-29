@@ -1,0 +1,13 @@
+{
+  "name": "repograft",
+  "version": "0.1.0",
+  "description": "Dissect 2–6 competing GitHub repos, expose real issue pitfalls & SPDX license conflicts, and open an interactive Fusion Blueprint workbench directly from chat (Zero API Keys).",
+  "author": {
+    "name": "wuysg188-jpg",
+    "url": "https://github.com/wuysg188-jpg"
+  },
+  "homepage": "https://wuysg188-jpg.github.io/repograft/",
+  "repository": "https://github.com/wuysg188-jpg/repograft",
+  "license": "MIT",
+  "skills": "./skills/"
+}

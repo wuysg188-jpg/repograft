@@ -1,0 +1,28 @@
+{
+  "name": "repograft",
+  "version": "0.1.0",
+  "description": "Dissect 2–6 competing GitHub repos, expose real issue pitfalls & SPDX license conflicts, and synthesize an interactive Fusion Blueprint directly inside your AI workbench.",
+  "author": {
+    "name": "wuysg188-jpg",
+    "url": "https://github.com/wuysg188-jpg"
+  },
+  "homepage": "https://wuysg188-jpg.github.io/repograft/",
+  "repository": "https://github.com/wuysg188-jpg/repograft",
+  "license": "MIT",
+  "keywords": ["github", "open-source", "architecture", "license-audit", "fusion-blueprint"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "RepoGraft",
+    "shortDescription": "Dissect & fuse competing GitHub repos",
+    "longDescription": "Compare 2–6 GitHub repositories against one goal, expose archived repos, real Issue pitfalls, and SPDX license conflicts, and open a bilingual interactive Graft Builder workbench with zero API keys.",
+    "developerName": "wuysg188-jpg",
+    "category": "Productivity",
+    "capabilities": ["Instructions"],
+    "websiteURL": "https://wuysg188-jpg.github.io/repograft/",
+    "defaultPrompt": [
+      "Use RepoGraft to dissect and fuse these GitHub repos.",
+      "用 repograft 拆解对比这几个开源项目，帮我取长补短。"
+    ],
+    "brandColor": "#08090b"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "repograft",
+  "description": "Multi-repo dissection and best-of-all-worlds Fusion Blueprint skill for AI coding workbenches.",
+  "owner": {
+    "name": "wuysg188-jpg",
+    "url": "https://github.com/wuysg188-jpg"
+  },
+  "plugins": [
+    {
+      "name": "repograft",
+      "description": "Compare 2–6 GitHub repos, audit SPDX licenses, expose real Issue pitfalls, and build a live SPEC.md workbench with zero API keys.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

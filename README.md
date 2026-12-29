@@ -21,10 +21,11 @@
 </div>
 
 ```bash
-uv tool install repograft && repograft demo --open
+# Install once as an Agent Skill (Antigravity / Claude Code / Codex / Cursor / WorkBuddy / OpenCode / 20+ agents)
+npx skills add wuysg188-jpg/repograft -g -y
 ```
 
-> **No API key. No local `git clone`. A full interactive workbench in seconds.**
+> **Then just chat in your AI workbench:** `"Use RepoGraft to dissect browser-use/browser-use, firecrawl/firecrawl, and unclecode/crawl4ai and graft the best parts."` — zero manual CLI steps, zero API keys, and `report.html` opens automatically.
 
 ---
 
@@ -84,49 +85,59 @@ Open `report.html` anywhere: no build step, no server, no network required.
 
 ## Quick Start
 
-**Requirements:** Python 3.11+ on Windows, macOS, or Linux. No local `git clone` is needed — repositories are read through the GitHub REST API (`2026-03-10`).
-
-```bash
-# Recommended
-uv tool install repograft
-
-# Or with pip
-pip install repograft
-```
+**Requirements:** Python 3.11+ on Windows, macOS, or Linux (plus `uv` or an AI coding agent that supports Agent Skills). No local `git clone` is needed — repositories are read through the GitHub REST API (`2026-03-10`).
 
 Pick one of the three paths below.
 
-### Tab 1 · 1-Second Offline Demo (0 API keys)
+### Tab 1 · AI Workbench Skill (Recommended — Just Chat, Zero CLI Steps)
+
+Install once, ponytail-style, and drive RepoGraft directly in plain language:
 
 ```bash
+# Works across 20+ agents (Antigravity, Cursor, WorkBuddy, OpenCode, Claude Code, Codex, ...)
+npx skills add wuysg188-jpg/repograft -g -y
+```
+
+Or install as a native plugin:
+
+- **Claude Code:** run `/plugin marketplace add wuysg188-jpg/repograft`, then `/plugin install repograft@repograft`
+- **Codex CLI / Desktop:**
+  ```bash
+  codex plugin marketplace add wuysg188-jpg/repograft
+  codex plugin add repograft@repograft
+  ```
+
+Then just ask in chat:
+> `"Use RepoGraft to dissect browser-use/browser-use, firecrawl/firecrawl, and unclecode/crawl4ai and graft the best parts."`
+
+Your agent runs `skills/repograft/scripts/repograft_run.py` behind the scenes (auto-resolving `repograft` or `uvx --from git+https://github.com/wuysg188-jpg/repograft.git`), analyzes the collected evidence, writes `agent_draft.json`, enforces guardrails, and opens `report.html` automatically.
+
+### Tab 2 · 1-Second Offline Demo (CLI, 0 API keys)
+
+```bash
+# Run immediately with uvx (no global install needed)
+uvx --from git+https://github.com/wuysg188-jpg/repograft.git repograft demo --open
+
+# Or install the CLI globally
+uv tool install git+https://github.com/wuysg188-jpg/repograft.git
 repograft demo --open
 ```
 
 Opens the bundled sample workbench instantly — explore every panel and the live SPEC generator before touching GitHub.
 
-### Tab 2 · Zero-API-Key Workbench Flow (BYOA, recommended)
+### Tab 3 · Manual BYOA & Headless API / Local Ollama Flow (optional)
 
 ```bash
-# 1) Collect evidence, SPDX audit and an agent brief (2–5 repos)
+# Manual zero-key BYOA flow
 repograft collect owner/repoA owner/repoB --goal "Keep the best of each codebase in one unified product." --out ./work
-
-# 2) Open ./work/AGENT_BRIEF.md in your AI workbench — Antigravity, Claude Code, Cursor, WorkBuddy, Codex or 豆包工作端
-#    Follow it and save the resulting JSON as ./work/agent_draft.json
-
-# 3) Assemble with guardrails enforced (archived-base block + GPL clean-room rewrite) and open the report
+# Ask your AI workbench to follow ./work/AGENT_BRIEF.md and save ./work/agent_draft.json
 repograft assemble ./work/collected.json ./work/agent_draft.json --out ./out --open
-```
 
-**Deliverables:** `./work/{collected.json, license_audit.json, AGENT_BRIEF.md}` → `./out/{report.html, BLUEPRINT.md, fusion.json}`.
-
-### Tab 3 · Headless API / Local Ollama Flow (optional)
-
-```bash
 # List every built-in provider preset (2026-12)
 repograft providers
 
 # Headless analysis — cloud API or local Ollama, powered by plain httpx with zero vendor SDKs
-repograft analyze owner/repoA owner/repoB --goal "Keep the best of each codebase" --provider deepseek --out ./out --open   # deepseek | openai | gemini | anthropic | qwen | doubao | glm | kimi | ollama
+repograft analyze owner/repoA owner/repoB --goal "Keep the best of each codebase" --provider ollama --out ./out --open   # deepseek | openai | gemini | anthropic | qwen | doubao | glm | kimi | ollama
 
 # Re-render an existing blueprint offline
 repograft render fusion.json --open
