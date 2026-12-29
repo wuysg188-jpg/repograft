@@ -1,0 +1,422 @@
+{
+  "meta": {
+    "tool": "RepoGraft",
+    "version": "0.1.2",
+    "generated_at": "2026-12-29T07:45:55.540541+00:00",
+    "goal": "Build a terminal-native AI coding agent that combines the best architecture, UX, and safety ideas from leading open-source coding agents",
+    "model_used": "agent-workbench/codex"
+  },
+  "repos": [
+    {
+      "full_name": "anomalyco/opencode",
+      "url": "https://github.com/anomalyco/opencode",
+      "stars": 237366,
+      "forks": 32907,
+      "language": "Rust",
+      "license_spdx": "MIT",
+      "last_pushed": "2026-12-29T07:33:01Z",
+      "archived": false,
+      "summary": "A Rust-led open-source coding agent with a broad terminal and desktop delivery surface.",
+      "architecture_style": "Rust core + TypeScript/Bun clients + CLI/TUI",
+      "strengths": [
+        {
+          "title": "Native execution core",
+          "dimension": "Terminal and sandbox execution",
+          "why_good": "A Rust core is a strong foundation for predictable process control and a portable terminal-first runtime.",
+          "evidence_files": [
+            "README.md",
+            "packages/opencode/src/index.ts",
+            "packages/opencode/src/cli/cmd/tui.ts"
+          ],
+          "reuse_difficulty": "hard"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "Large multi-surface release system",
+          "source": "architecture",
+          "evidence": "The collected tree contains extensive release scripts for native, Docker, Homebrew, npm, and desktop targets, increasing operational surface area.",
+          "severity": "medium"
+        }
+      ]
+    },
+    {
+      "full_name": "OpenHands/OpenHands",
+      "url": "https://github.com/OpenHands/OpenHands",
+      "stars": 96636,
+      "forks": 13028,
+      "language": "TypeScript",
+      "license_spdx": "MIT",
+      "last_pushed": "2026-12-29T00:07:25Z",
+      "archived": false,
+      "summary": "A development agent platform centered on autonomous task execution with explicit runtime boundaries.",
+      "architecture_style": "TypeScript application + runtime abstraction + web/CLI surfaces",
+      "strengths": [
+        {
+          "title": "Runtime isolation boundary",
+          "dimension": "Terminal and sandbox execution",
+          "why_good": "A dedicated runtime abstraction makes execution policy and environment boundaries explicit instead of mixing them into planning.",
+          "evidence_files": [
+            "README.md",
+            "openhands/runtime/base.py",
+            "openhands/runtime/impl/docker/docker_runtime.py"
+          ],
+          "reuse_difficulty": "hard"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "Deployment and runtime complexity",
+          "source": "architecture",
+          "evidence": "The tree includes multiple runtime and deployment layers, so a small terminal product would inherit significant setup and maintenance cost.",
+          "severity": "medium"
+        }
+      ]
+    },
+    {
+      "full_name": "cline/cline",
+      "url": "https://github.com/cline/cline",
+      "stars": 72428,
+      "forks": 8288,
+      "language": "TypeScript",
+      "license_spdx": "Apache-2.0",
+      "last_pushed": "2026-12-23T21:24:18Z",
+      "archived": false,
+      "summary": "A TypeScript coding agent designed to span IDE extension, CLI, and SDK-style integration.",
+      "architecture_style": "TypeScript extension + CLI/SDK adapters + approval-driven loop",
+      "strengths": [
+        {
+          "title": "Human approval checkpoints",
+          "dimension": "Human-in-the-loop approval",
+          "why_good": "An approval-driven interaction model keeps risky edits and commands visible to the operator while preserving agent autonomy.",
+          "evidence_files": [
+            "README.md",
+            "src/core/webview/ClineProvider.ts",
+            "src/core/prompts/system.ts"
+          ],
+          "reuse_difficulty": "medium"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "Cross-surface consistency burden",
+          "source": "architecture",
+          "evidence": "Supporting IDE, CLI, and SDK entry points requires shared state and behavior to remain consistent across several clients.",
+          "severity": "medium"
+        }
+      ]
+    },
+    {
+      "full_name": "Aider-AI/aider",
+      "url": "https://github.com/Aider-AI/aider",
+      "stars": 50646,
+      "forks": 5221,
+      "language": "Python",
+      "license_spdx": "Apache-2.0",
+      "last_pushed": "2026-05-22T14:02:20Z",
+      "archived": false,
+      "summary": "A terminal-native AI pair programmer with a focused Git-aware workflow and a slower recent maintenance cadence.",
+      "architecture_style": "Python CLI + Git-aware edit loop",
+      "strengths": [
+        {
+          "title": "Focused terminal workflow",
+          "dimension": "CLI portability and Git integration",
+          "why_good": "A narrow CLI workflow keeps the edit, review, and commit loop understandable and easy to run locally.",
+          "evidence_files": [
+            "README.md",
+            "aider/coders/base_coder.py",
+            "aider/repo.py"
+          ],
+          "reuse_difficulty": "medium"
+        }
+      ],
+      "pitfalls": [
+        {
+          "title": "Maintenance cadence gap",
+          "source": "architecture",
+          "evidence": "Collected metadata shows the latest push at 2026-05-22 while the other three repositories were pushed in December 2026. Treat this as a live selection risk and verify before adoption.",
+          "severity": "high"
+        }
+      ]
+    }
+  ],
+  "license_audit": {
+    "recommended_target_license": "MIT",
+    "overall_status": "green",
+    "pairs": [
+      {
+        "repo_a": "anomalyco/opencode",
+        "license_a": "MIT",
+        "repo_b": "OpenHands/OpenHands",
+        "license_b": "MIT",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files."
+      },
+      {
+        "repo_a": "anomalyco/opencode",
+        "license_a": "MIT",
+        "repo_b": "cline/cline",
+        "license_b": "Apache-2.0",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files."
+      },
+      {
+        "repo_a": "anomalyco/opencode",
+        "license_a": "MIT",
+        "repo_b": "Aider-AI/aider",
+        "license_b": "Apache-2.0",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files."
+      },
+      {
+        "repo_a": "OpenHands/OpenHands",
+        "license_a": "MIT",
+        "repo_b": "cline/cline",
+        "license_b": "Apache-2.0",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files."
+      },
+      {
+        "repo_a": "OpenHands/OpenHands",
+        "license_a": "MIT",
+        "repo_b": "Aider-AI/aider",
+        "license_b": "Apache-2.0",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files."
+      },
+      {
+        "repo_a": "cline/cline",
+        "license_a": "Apache-2.0",
+        "repo_b": "Aider-AI/aider",
+        "license_b": "Apache-2.0",
+        "status": "green",
+        "rule": "direct_compatible",
+        "advice": "Compatible combination. Preserve copyright, license text, and applicable NOTICE files."
+      }
+    ]
+  },
+  "comparison_matrix": {
+    "dimensions": [
+      "Planning and task decomposition",
+      "Multi-file editing",
+      "Terminal and sandbox execution",
+      "Human approval",
+      "CLI/IDE portability",
+      "Git integration",
+      "Maintenance confidence"
+    ],
+    "rows": [
+      {
+        "dimension": "Planning and task decomposition",
+        "winner": "OpenHands/OpenHands",
+        "scores": {
+          "anomalyco/opencode": 8,
+          "OpenHands/OpenHands": 9,
+          "cline/cline": 8,
+          "Aider-AI/aider": 7
+        },
+        "notes": {
+          "anomalyco/opencode": "Strong agent shell",
+          "OpenHands/OpenHands": "Autonomous task runtime",
+          "cline/cline": "Interactive task loop",
+          "Aider-AI/aider": "Focused pair programming"
+        }
+      },
+      {
+        "dimension": "Multi-file editing",
+        "winner": "cline/cline",
+        "scores": {
+          "anomalyco/opencode": 8,
+          "OpenHands/OpenHands": 8,
+          "cline/cline": 9,
+          "Aider-AI/aider": 8
+        },
+        "notes": {
+          "anomalyco/opencode": "Fast native tooling",
+          "OpenHands/OpenHands": "Agent-driven workspace",
+          "cline/cline": "Approval-aware edits",
+          "Aider-AI/aider": "Git-centered edits"
+        }
+      },
+      {
+        "dimension": "Terminal and sandbox execution",
+        "winner": "OpenHands/OpenHands",
+        "scores": {
+          "anomalyco/opencode": 8,
+          "OpenHands/OpenHands": 10,
+          "cline/cline": 7,
+          "Aider-AI/aider": 6
+        },
+        "notes": {
+          "anomalyco/opencode": "Native process strength",
+          "OpenHands/OpenHands": "Explicit runtime boundary",
+          "cline/cline": "Integrated commands",
+          "Aider-AI/aider": "Local terminal focus"
+        }
+      },
+      {
+        "dimension": "Human approval",
+        "winner": "cline/cline",
+        "scores": {
+          "anomalyco/opencode": 7,
+          "OpenHands/OpenHands": 8,
+          "cline/cline": 10,
+          "Aider-AI/aider": 7
+        },
+        "notes": {
+          "anomalyco/opencode": "Operator-controlled CLI",
+          "OpenHands/OpenHands": "Runtime controls",
+          "cline/cline": "Clear checkpoints",
+          "Aider-AI/aider": "Conversational review"
+        }
+      },
+      {
+        "dimension": "CLI/IDE portability",
+        "winner": "cline/cline",
+        "scores": {
+          "anomalyco/opencode": 9,
+          "OpenHands/OpenHands": 8,
+          "cline/cline": 10,
+          "Aider-AI/aider": 8
+        },
+        "notes": {
+          "anomalyco/opencode": "Terminal and desktop",
+          "OpenHands/OpenHands": "Web and CLI surfaces",
+          "cline/cline": "IDE, CLI, SDK",
+          "Aider-AI/aider": "Terminal native"
+        }
+      },
+      {
+        "dimension": "Git integration",
+        "winner": "Aider-AI/aider",
+        "scores": {
+          "anomalyco/opencode": 8,
+          "OpenHands/OpenHands": 7,
+          "cline/cline": 8,
+          "Aider-AI/aider": 10
+        },
+        "notes": {
+          "anomalyco/opencode": "Repository-aware workflow",
+          "OpenHands/OpenHands": "Workspace operations",
+          "cline/cline": "Reviewable edits",
+          "Aider-AI/aider": "Core pair-programming loop"
+        }
+      },
+      {
+        "dimension": "Maintenance confidence",
+        "winner": "anomalyco/opencode",
+        "scores": {
+          "anomalyco/opencode": 10,
+          "OpenHands/OpenHands": 9,
+          "cline/cline": 9,
+          "Aider-AI/aider": 4
+        },
+        "notes": {
+          "anomalyco/opencode": "Pushed 2026-12-29",
+          "OpenHands/OpenHands": "Pushed 2026-12-29",
+          "cline/cline": "Pushed 2026-12-23",
+          "Aider-AI/aider": "Last push 2026-05-22"
+        }
+      }
+    ]
+  },
+  "blueprint": {
+    "recommended_base_repo": "anomalyco/opencode",
+    "rationale": "Use the Rust-led terminal core as the execution base, add Cline-style approval checkpoints, keep OpenHands-inspired runtime isolation as an explicit boundary, and preserve Aider's focused Git loop. The maintenance gap makes Aider a pattern source rather than the base.",
+    "graft_plan": [
+      {
+        "id": "graft-1",
+        "from_repo": "anomalyco/opencode",
+        "module_name": "portable execution core",
+        "what_to_adopt": "A terminal-first process and client boundary suitable for a portable coding agent.",
+        "reference_files": [
+          "README.md",
+          "packages/opencode/src/index.ts"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "MIT-compatible. Preserve copyright and license text.",
+        "default_selected": true
+      },
+      {
+        "id": "graft-2",
+        "from_repo": "OpenHands/OpenHands",
+        "module_name": "runtime isolation",
+        "what_to_adopt": "Separate planning from an explicit execution runtime and sandbox policy.",
+        "reference_files": [
+          "README.md",
+          "openhands/runtime/base.py",
+          "openhands/runtime/impl/docker/docker_runtime.py"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "MIT-compatible. Preserve copyright and license text.",
+        "default_selected": true
+      },
+      {
+        "id": "graft-3",
+        "from_repo": "cline/cline",
+        "module_name": "approval checkpoints",
+        "what_to_adopt": "Require confirmation before destructive commands, broad edits, or external effects.",
+        "reference_files": [
+          "README.md",
+          "src/core/webview/ClineProvider.ts",
+          "src/core/prompts/system.ts"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "Apache-2.0 is compatible with MIT. Preserve copyright, license text, and applicable NOTICE files.",
+        "default_selected": true
+      },
+      {
+        "id": "graft-4",
+        "from_repo": "Aider-AI/aider",
+        "module_name": "Git review loop",
+        "what_to_adopt": "Keep edits reviewable as small Git-aware changes with a clear terminal workflow.",
+        "reference_files": [
+          "README.md",
+          "aider/coders/base_coder.py",
+          "aider/repo.py"
+        ],
+        "graft_mode": "design_inspiration",
+        "license_note": "Apache-2.0 is compatible with MIT. Preserve copyright, license text, and applicable NOTICE files.",
+        "default_selected": true
+      }
+    ],
+    "pitfalls_to_avoid": [
+      {
+        "from_repo": "OpenHands/OpenHands",
+        "pitfall": "Runtime and deployment complexity can overwhelm a terminal product.",
+        "mitigation": "Keep the runtime interface small and provide a local process backend before optional containers."
+      },
+      {
+        "from_repo": "Aider-AI/aider",
+        "pitfall": "The current maintenance gap weakens confidence in adopting it as a foundation.",
+        "mitigation": "Use its Git workflow as inspiration, verify freshness at each release, and keep the core independently maintained."
+      },
+      {
+        "from_repo": "anomalyco/opencode",
+        "pitfall": "Many release targets expand operational surface area.",
+        "mitigation": "Ship one CLI runtime first and add clients behind stable interfaces."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "conflict": "Native local process execution versus container-first sandboxing",
+        "recommendation": "Choose native execution by default for fast terminal UX, with an optional isolated runtime interface for untrusted work."
+      },
+      {
+        "conflict": "Autonomous multi-step edits versus frequent human approval",
+        "recommendation": "Use approval checkpoints around destructive or high-impact actions while allowing read-only exploration and reversible edits to proceed."
+      },
+      {
+        "conflict": "Broad IDE and desktop surface versus a focused terminal product",
+        "recommendation": "Make the CLI the stable product boundary and expose IDE adapters only after the command protocol is stable."
+      }
+    ],
+    "target_architecture_mermaid": "flowchart LR\n  INPUT[\"Task and repository\"] --> PLAN[\"Planner\"]\n  PLAN --> APPROVAL[\"Approval gate\"]\n  APPROVAL --> EXEC[\"Execution runtime\"]\n  EXEC --> EDIT[\"Git-aware edit loop\"]\n  EDIT --> REVIEW[\"Diff and test review\"]\n  REVIEW --> OUTPUT[\"Commit or handoff\"]",
+    "next_step_spec_markdown": "1. Define a small CLI command protocol for plan, approve, execute, diff, and test.\n2. Implement a local process runtime with cancellation, timeouts, and structured logs.\n3. Add approval gates for destructive commands and wide file edits.\n4. Represent edits as reviewable Git diffs and require tests before commit.\n5. Keep container execution behind the same runtime interface.\n6. Add an IDE adapter only after the CLI protocol is stable.\n7. Re-check repository maintenance cadence and Apache-2.0 NOTICE obligations on every release."
+  }
+}

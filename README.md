@@ -197,12 +197,12 @@ The deterministic path (`collect` → `assemble`) never needs a model. The optio
 | # | Showcase | Track | Repos | Demo |
 |---|---|---|---|---|
 | 01 | **Repo Intelligence, Fused** (self-bootstrap) | Repository analysis | `yamadashy/repomix` · `AsyncFuncAI/deepwiki-open` · `QuantaAlpha/RepoMaster` · `arun-gupta/repo-pulse` | [Open ↗](https://wuysg188-jpg.github.io/repograft/demos/01-repo-intelligence/) |
-| 02 | **Coding Agents Head-to-Head** | Open-source coding agents | `anomalyco/opencode` · `OpenHands/OpenHands` · `cline/cline` · `Aider-AI/aider` | Planned — vote via Issues |
+| 02 | **Coding Agents Head-to-Head** | Open-source coding agents | `anomalyco/opencode` · `OpenHands/OpenHands` · `cline/cline` · `Aider-AI/aider` | [Open ↗](https://wuysg188-jpg.github.io/repograft/demos/02-coding-agents/) |
 | 03 | **Agent Orchestration Core** | Agent orchestration | `langchain-ai/langgraph` · `crewaiInc/crewai` · `pydantic/pydantic-ai` | Planned — vote via Issues |
 | 04 | **Agentic Web Stack** | Browser & scraping | `browser-use/browser-use` · `firecrawl/firecrawl` · `unclecode/crawl4ai` | Planned — vote via Issues |
 | 05 | **Agent Memory Layer** | Agent memory | `mem0ai/mem0` · `letta-ai/letta` | Planned — vote via Issues |
 
-> Showcase 01 is live on GitHub Pages today; 02–05 are planned and will be published one by one — open a demo-request issue to vote for the next track. Every showcase's copy-paste `collect` commands and bilingual goals live in [`docs/DEMO_SHOWCASE_PLAN.md`](docs/DEMO_SHOWCASE_PLAN.md).
+> Showcases 01 and 02 are live on GitHub Pages today; 03–05 are planned and will be published one by one — open a demo-request issue to vote for the next track. Every showcase's copy-paste `collect` commands and bilingual goals live in [`docs/DEMO_SHOWCASE_PLAN.md`](docs/DEMO_SHOWCASE_PLAN.md).
 
 ---
 

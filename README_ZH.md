@@ -10,7 +10,7 @@ RepoGraft 是一个多开源项目拆解与融合蓝图工具。输入 2–6 个
 
 `Python 3.11+` · `零厂商 SDK` · `单文件离线报告` · `自带标准 Agent Skill`
 
-**[▶ 在线 Demo（GitHub Pages）](https://wuysg188-jpg.github.io/repograft/)** · [Showcase 01：仓库智能工具横评](https://wuysg188-jpg.github.io/repograft/demos/01-repo-intelligence/)（Showcase 02–05 规划中，欢迎开 demo-request Issue 投票）
+**[▶ 在线 Demo（GitHub Pages）](https://wuysg188-jpg.github.io/repograft/)** · [Showcase 01：仓库智能工具横评](https://wuysg188-jpg.github.io/repograft/demos/01-repo-intelligence/) · [Showcase 02：AI 编程工具横评（英文）](https://wuysg188-jpg.github.io/repograft/demos/02-coding-agents/)（03–05 规划中，欢迎开 demo-request Issue 投票）
 
 ## 为什么需要它
 
