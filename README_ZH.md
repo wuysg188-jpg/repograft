@@ -48,7 +48,7 @@ RepoGraft 是一个多开源项目拆解与融合蓝图工具。输入 2–6 个
 
 ## 30 秒上手
 
-### 方式一：工作台一键安装 Skill，说话就能用（推荐，类 ponytail 体验）
+### 方式一：工作台一键安装 Skill，说话就能用（推荐）
 
 装一次之后，**不用再敲命令行、不用手动拖文件**，直接在 AI 工作台对话框里说人话即可：
 
@@ -70,7 +70,7 @@ npx skills add wuysg188-jpg/repograft -g -y
 
 AI 会自动通过自带零依赖启动器 `skills/repograft/scripts/repograft_run.py`（优先调用本机 `repograft`，未装则自动 `uvx` 拉取）完成采集 → 读取证据分析 → 写入草稿 → 确定性合规合成 → **自动弹出双语交互工作台 `report.html`**，全程零 API Key、零命令行来回切换。
 
-### 方式二：1 秒离线 Demo / 手动 CLI 安装（Python 3.11+）
+### 方式二：离线 Demo / 手动 CLI 安装（Python 3.11+）
 
 ```bash
 # 免安装直接预览内置示例（推荐）

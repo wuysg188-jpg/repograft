@@ -80,12 +80,20 @@ def _pick_fallback_base_repo(
     return best
 
 
-def _ensure_archived_pitfall(
+def _available_paths(repo: CollectedRepo) -> set[str]:
+    return {f.path for f in repo.files} | set(repo.tree_paths)
+
+
+def _apply_stage1_guardrails(
     repo: CollectedRepo,
     result: Stage1Dissection,
     output_language: str,
 ) -> Stage1Dissection:
-    """Deterministic Stage 1 guardrails: normalize full_name and flag archived repos."""
+    available = _available_paths(repo)
+    for strength in result.strengths:
+        for path in strength.evidence_files:
+            if path not in available:
+                raise ValueError(f"evidence_files 引用了未采集路径 {repo.full_name}:{path}")
     result.full_name = repo.full_name
     if repo.archived and not _has_archived_pitfall(result.pitfalls):
         is_zh = output_language.strip().lower().startswith("zh")
@@ -147,7 +155,7 @@ async def _dissect_single_repo(
             raise RuntimeError(f"Stage 1 failed for {repo.full_name}: {last_error}")
 
     # Deterministic Stage 1 guardrails
-    return _ensure_archived_pitfall(repo, result, output_language)
+    return _apply_stage1_guardrails(repo, result, output_language)
 
 
 async def _synthesize_blueprint(
@@ -197,52 +205,59 @@ def _apply_stage2_guardrails(
     is_zh = output_language.strip().lower().startswith("zh")
     canonical = {r.full_name.lower(): r.full_name for r in collected}
     archived_set = {r.full_name.lower() for r in collected if r.archived}
-    license_map = {r.full_name.lower(): r.license_spdx for r in collected}
+    norm_target = normalize_spdx(target_license)
+    checks = {r.full_name.lower(): repo_license_status(r.license_spdx, norm_target) for r in collected}
+    blocked = {key for key, (status, rule, _) in checks.items() if status == "red" or rule == "clean_room_only"}
     bp = synthesis.blueprint
 
-    # Guardrail 1: never allow an archived repo as recommended_base_repo
-    base_key = str(bp.recommended_base_repo).strip().lower()
-    if base_key not in canonical and base_key != "greenfield":
-        original = bp.recommended_base_repo
-        bp.recommended_base_repo = _pick_fallback_base_repo(collected, synthesis.comparison_matrix)
-        note = (f" [确定性修正：推荐底座 {original} 不在已采集仓库中，已改选为 {bp.recommended_base_repo}。]" if is_zh else f" [Deterministic override: unknown base repo {original}; switched to {bp.recommended_base_repo}].")
-        bp.rationale = (bp.rationale.strip() + note).strip()
-    elif base_key in canonical:
+    original = bp.recommended_base_repo
+    base_key = original.strip().lower()
+    if base_key == "greenfield":
+        bp.recommended_base_repo = "greenfield"
+    elif base_key in canonical and base_key not in archived_set | blocked:
         bp.recommended_base_repo = canonical[base_key]
-    if bp.recommended_base_repo.lower() in archived_set:
-        original = bp.recommended_base_repo
-        fallback = _pick_fallback_base_repo(collected, synthesis.comparison_matrix)
+    else:
+        candidates = [r for r in collected if r.full_name.lower() not in blocked]
+        fallback = _pick_fallback_base_repo(candidates, synthesis.comparison_matrix)
         bp.recommended_base_repo = fallback
-        override_note = (
-            f" [确定性修正：原推荐底座 {original} 已归档（archived=true），已自动改选为 {fallback}。]"
-            if is_zh
-            else f" [Deterministic override: {original} is archived on GitHub, switched base repo to {fallback}.]"
+        if base_key in blocked:
+            reason = "与目标许可证冲突" if is_zh else "has a target license conflict"
+        elif base_key in archived_set:
+            reason = "已归档（archived=true）" if is_zh else "is archived on GitHub"
+        else:
+            reason = "不在已采集仓库中" if is_zh else "is not a collected repository"
+        note = (
+            f"[确定性修正：原推荐底座 {original} {reason}，已改选为 {fallback}。]"
+            if is_zh else f"[Deterministic override: {original} {reason}, switched base repo to {fallback}.]"
         )
-        bp.rationale = (bp.rationale.strip() + override_note).strip()
+        bp.rationale = f"{bp.rationale.strip()} {note}".strip()
 
-    # Guardrail 2: enforce clean-room design_inspiration for red / clean_room_only licenses
-    norm_target = normalize_spdx(target_license)
+    paths = {r.full_name.lower(): _available_paths(r) for r in collected}
     for graft in bp.graft_plan:
-        source_key = str(graft.from_repo).strip().lower()
+        source_key = graft.from_repo.strip().lower()
+        for path in graft.reference_files:
+            if path not in paths.get(source_key, set()):
+                raise ValueError(f"reference_files 引用了未采集路径 {graft.from_repo}:{path}")
         if source_key not in canonical:
             graft.graft_mode = "design_inspiration"
             graft.license_note = (graft.license_note.strip() + (f" [确定性修正：来源仓库 {graft.from_repo} 不在已采集仓库中，已降级为设计借鉴。]" if is_zh else f" [Deterministic override: unknown source repo {graft.from_repo}; reduced to design inspiration.]")).strip()
             continue
         graft.from_repo = canonical[source_key]
-        repo_lic = license_map.get(source_key)
-        if repo_lic is None:
+        status, rule, _ = checks[source_key]
+        if source_key in blocked:
+            warning = (
+                f"[合规强制拦截] {graft.from_repo} 与目标许可证 {norm_target} 冲突，仅可借鉴设计思路做洁净室重写。"
+                if is_zh else f"[Compliance override] {graft.from_repo} conflicts with {norm_target}. Clean-room design inspiration only."
+            )
+        elif status == "yellow" and rule == "unknown":
+            warning = (
+                "[合规强制拦截] 许可证不明确，需人工核验许可证与版权归属，核验前仅可借鉴设计。"
+                if is_zh else "[Compliance override] Unknown license. Manual verification of license and copyright is required before code reuse."
+            )
+        else:
             continue
-        status, rule, advice = repo_license_status(repo_lic, norm_target)
-        if status == "red" or rule == "clean_room_only":
-            graft.graft_mode = "design_inspiration"
-            note_lower = graft.license_note.lower()
-            if "clean-room" not in note_lower and "洁净室" not in graft.license_note:
-                warning = (
-                    f"[合规强制拦截] {repo_lic} → {norm_target} 存在冲突，仅可借鉴设计思路做洁净室重写。{advice}"
-                    if is_zh
-                    else f"[Compliance override] {repo_lic} -> {norm_target} conflicts; clean-room design inspiration only. {advice}"
-                )
-                graft.license_note = f"{graft.license_note.strip()} {warning}".strip()
+        graft.graft_mode = "design_inspiration"
+        graft.license_note = f"{graft.license_note.strip()} {warning}".strip()
     return synthesis
 
 
@@ -353,10 +368,10 @@ def build_sample_demo_report() -> FusionReport:
             full_name="yamadashy/repomix",
             url="https://github.com/yamadashy/repomix",
             stars=30199,
-            forks=1500,
+            forks=1737,
             language="TypeScript",
             license_spdx="MIT",
-            last_pushed="2026-12-20T10:00:00Z",
+            last_pushed="2026-12-28T23:21:25Z",
             archived=False,
             summary="将任意代码仓库打包成对 LLM 友好的单一结构化文件，内置 Token 统计与安全过滤。",
             architecture_style="CLI + Modular File Packer Pipeline",
@@ -395,10 +410,10 @@ def build_sample_demo_report() -> FusionReport:
             full_name="AsyncFuncAI/deepwiki-open",
             url="https://github.com/AsyncFuncAI/deepwiki-open",
             stars=18678,
-            forks=1850,
+            forks=2057,
             language="Python",
             license_spdx="MIT",
-            last_pushed="2026-12-18T08:30:00Z",
+            last_pushed="2026-12-24T04:38:08Z",
             archived=False,
             summary="把单个 GitHub/GitLab 仓库自动转成带架构图与 RAG 问答的交互式 Wiki。",
             architecture_style="Web App + RAG Wiki Generator",
@@ -437,10 +452,10 @@ def build_sample_demo_report() -> FusionReport:
             full_name="QuantaAlpha/RepoMaster",
             url="https://github.com/QuantaAlpha/RepoMaster",
             stars=561,
-            forks=290,
+            forks=71,
             language="Python",
             license_spdx="UNKNOWN",
-            last_pushed="2026-11-30T12:00:00Z",
+            last_pushed="2025-11-05T10:27:03Z",
             archived=False,
             summary="构建函数调用图与模块依赖树，帮助 AI Agent 探索并复用 GitHub 仓库组件。",
             architecture_style="Autonomous Repo Exploration Agent",
@@ -472,10 +487,10 @@ def build_sample_demo_report() -> FusionReport:
             full_name="arun-gupta/repo-pulse",
             url="https://github.com/arun-gupta/repo-pulse",
             stars=2,
-            forks=110,
+            forks=2,
             language="TypeScript",
             license_spdx="Apache-2.0",
-            last_pushed="2026-12-15T15:00:00Z",
+            last_pushed="2026-12-28T09:05:33Z",
             archived=False,
             summary="多维度量化评估并对比开源仓库健康度（活跃度、安全、文档与社区信号）。",
             architecture_style="Web Dashboard + GitHub Signal Scorer",
@@ -706,7 +721,10 @@ def build_sample_demo_report() -> FusionReport:
 
 def _repo_from_bundle_entry(entry: dict[str, Any]) -> CollectedRepo:
     meta = entry.get("meta") if isinstance(entry.get("meta"), dict) else entry
-    full_name = str(meta.get("full_name") or "unknown/repo")
+    name = meta.get("full_name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Each repository requires a non-empty full_name.")
+    full_name = name.strip()
     files = [
         CollectedFile(
             path=str(f.get("path", "")),
@@ -996,11 +1014,11 @@ def assemble_from_draft(
     raw_repos = list(collected_bundle.get("repos") or [])
     if not 2 <= len(raw_repos) <= 6:
         raise ValueError("collected_bundle 必须包含 2–6 个仓库")
-    if not raw_repos:
-        raise ValueError("collected_bundle contains no repositories under 'repos'.")
-    collected = [_repo_from_bundle_entry(entry) for entry in raw_repos if isinstance(entry, dict)]
-    if not collected:
-        raise ValueError("collected_bundle contains no valid repository records.")
+    if any(not isinstance(entry, dict) for entry in raw_repos):
+        raise ValueError("Each repository must be an object.")
+    collected = [_repo_from_bundle_entry(entry) for entry in raw_repos]
+    if not 2 <= len(collected) <= 6:
+        raise ValueError("collected_bundle 必须包含 2–6 个有效仓库")
     names = [r.full_name.lower() for r in collected]
     if len(set(names)) != len(names):
         raise ValueError("collected_bundle contains duplicate repositories (case-insensitive).")
@@ -1012,7 +1030,11 @@ def assemble_from_draft(
     target_license = normalize_spdx(str(collected_bundle.get("target_license") or "MIT"))
     output_language = str(collected_bundle.get("output_language") or "zh")
 
-    recomputed_audit = audit_licenses({r.full_name: r.license_spdx for r in collected}, target_license=target_license)
+    recomputed_audit = audit_licenses(
+        {r.full_name: r.license_spdx for r in collected},
+        target_license=target_license,
+        output_language=output_language,
+    )
     raw_audit = collected_bundle.get("license_audit")
     if isinstance(raw_audit, dict) and raw_audit != recomputed_audit:
         warnings.warn("collected license_audit 不可信，已按仓库许可证重算并覆盖", UserWarning)
@@ -1043,26 +1065,7 @@ def assemble_from_draft(
         else:
             warnings.warn(f"仓库 {repo.full_name} 缺少 dissection，已使用空占位", UserWarning)
             dis = Stage1Dissection(full_name=repo.full_name)
-        dissections.append(_ensure_archived_pitfall(repo, dis, output_language))
-
-    # Reject invented evidence paths at the assembly boundary.
-    for repo in collected:
-        available = {f.path for f in repo.files} | set(repo.tree_paths)
-        item = by_exact.get(repo.full_name) or by_lower.get(repo.full_name.lower()) or {}
-        for strength in item.get("strengths", []) if isinstance(item, dict) else []:
-            for path in strength.get("evidence_files", []) if isinstance(strength, dict) else []:
-                if path not in available:
-                    raise ValueError(f"evidence_files 引用了未采集路径 {repo.full_name}:{path}")
-    blueprint_raw = parsed.get("blueprint") if isinstance(parsed.get("blueprint"), dict) else {}
-    for graft in blueprint_raw.get("graft_plan", []):
-        if not isinstance(graft, dict):
-            continue
-        source = str(graft.get("from_repo") or "")
-        repo = next((r for r in collected if r.full_name.lower() == source.lower()), None)
-        available = ({f.path for f in repo.files} | set(repo.tree_paths)) if repo else set()
-        for path in graft.get("reference_files", []):
-            if path not in available:
-                raise ValueError(f"reference_files 引用了未采集路径 {source}:{path}")
+        dissections.append(_apply_stage1_guardrails(repo, dis, output_language))
 
     synthesis = Stage2Synthesis.model_validate(
         {

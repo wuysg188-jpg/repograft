@@ -172,6 +172,8 @@ def parse_repo_ref(ref: str) -> tuple[str, str]:
     owner, repo = parts
     if repo.lower().endswith(".git"):
         repo = repo[:-4]
+    if repo in {".", ".."}:
+        raise ValueError(f"无法解析 GitHub 仓库引用: {ref!r}")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", owner) or not re.fullmatch(r"[A-Za-z0-9_.-]+", repo):
         raise ValueError(f"GitHub owner/repo 含非法字符: {ref!r}")
     return owner, repo

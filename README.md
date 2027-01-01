@@ -8,11 +8,11 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](#quick-start)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3DA639?logo=opensourceinitiative&logoColor=white)](#license)
-[![API key: none required](https://img.shields.io/badge/API%20key-none%20required-7C3AED)](#5-core-superpowers)
-[![BYOA ready](https://img.shields.io/badge/BYOA-bring%20your%20own%20agent-0EA5E9)](#5-core-superpowers)
+[![API key: none required](https://img.shields.io/badge/API%20key-none%20required-7C3AED)](#core-features)
+[![BYOA ready](https://img.shields.io/badge/BYOA-bring%20your%20own%20agent-0EA5E9)](#core-features)
 [![Agent Skill](https://img.shields.io/badge/agent%20skill-agentskills.io-4F46E5)](#agent-skill-integration)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0891B2)](#quick-start)
-[![Version](https://img.shields.io/badge/version-v0.1.3-111827)](#roadmap)
+[![Version](https://img.shields.io/badge/version-v0.1.4-111827)](#roadmap)
 
 [![▶ Live Demo — GitHub Pages](https://img.shields.io/badge/%E2%96%B6%20LIVE%20DEMO-GitHub%20Pages-22C55E?style=for-the-badge)](https://wuysg188-jpg.github.io/repograft/)
 
@@ -37,6 +37,8 @@ Star counts tell you what is popular. They do not tell you what to copy, what to
 
 RepoGraft reads 2–6 competing repositories against one concrete goal and returns a defensible fusion plan: what to take from each, what to leave behind, and why.
 
+Tools like repomix pack one repository for an AI, and DeepWiki helps you read one repository. RepoGraft puts 2–6 competing repositories side by side for lightweight pre-selection de-risking — archived status, license conflicts, and real issue pitfalls — and produces a shareable offline comparison report. It is a sampling-based shortlist aid, not a full source audit.
+
 | | Star-count comparison | Single-repo AI chats | **RepoGraft** |
 |---|---|---|---|
 | **Input** | 2–6 repos, read side-by-side by hand | One repo per chat | 2–6 competing repos + one goal |
@@ -50,7 +52,7 @@ RepoGraft reads 2–6 competing repositories against one concrete goal and retur
 
 ---
 
-## 5 Core Superpowers
+## Core Features
 
 ### 1. Zero-API-Key BYOA Mode
 
@@ -62,7 +64,7 @@ No OpenAI key, no gateway, no vendor lock-in. **BYOA — Bring Your Own Agent** 
 
 ### 2. Real Issue Pitfalls
 
-Every repository profile includes pitfalls grounded in evidence, not generic advice — tagged by source (`issue`, `code`, `architecture`) and colored by severity. Only the pitfalls relevant to your selected grafts flow into the final `SPEC.md`, each paired with a mitigation.
+Every repository profile includes pitfalls grounded in evidence, not generic advice — tagged by source (`issue`, `code`, `architecture`) and colored by severity. You choose which pitfalls flow into the final `SPEC.md` in the report, each paired with a mitigation.
 
 ### 3. Archived Repo Auto-Block
 
@@ -93,7 +95,7 @@ Pick one of the three paths below.
 
 ### Tab 1 · AI Workbench Skill (Recommended — Just Chat, Zero CLI Steps)
 
-Install once, ponytail-style, and drive RepoGraft directly in plain language:
+Install once as a skill, then drive RepoGraft directly in plain language:
 
 ```bash
 # Works across 20+ agents (Antigravity, Cursor, WorkBuddy, OpenCode, Claude Code, Codex, ...)
@@ -114,7 +116,7 @@ Then just ask in chat:
 
 Your agent runs `skills/repograft/scripts/repograft_run.py` behind the scenes (auto-resolving `repograft` or `uvx --from git+https://github.com/wuysg188-jpg/repograft.git`), analyzes the collected evidence, writes `agent_draft.json`, enforces guardrails, and opens `report.html` automatically.
 
-### Tab 2 · 1-Second Offline Demo (CLI, 0 API keys)
+### Tab 2 · Offline Demo (CLI, 0 API keys)
 
 ```bash
 # Run immediately with uvx (no global install needed)
@@ -211,7 +213,7 @@ The deterministic path (`collect` → `assemble`) never needs a model. The optio
 ### v0.1 — shipped
 
 - Zero-API-key BYOA workflow: `collect` → your agent → `assemble`.
-- 1-second offline demo: `repograft demo --open`.
+- Offline demo: `repograft demo --open`.
 - Deterministic SPDX license traffic light with pair-by-pair rules and `recommended_target_license`.
 - Archived-repository warning badges and archived-base blocking at assemble time.
 - GPL clean-room mode rewrite during `assemble`.

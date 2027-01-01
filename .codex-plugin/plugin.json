@@ -1,6 +1,6 @@
 {
   "name": "repograft",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Dissect 2–6 competing GitHub repos, expose real issue pitfalls & SPDX license conflicts, and synthesize an interactive Fusion Blueprint directly inside your AI workbench.",
   "author": {
     "name": "wuysg188-jpg",

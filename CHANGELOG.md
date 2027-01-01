@@ -3,6 +3,18 @@
 All notable changes to RepoGraft are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2027-01-01
+
+### Fixed
+
+- Validate evidence and reference paths against each source repository after model normalization in both assembly and live analysis.
+- Exclude conflicting licenses from base selection and always append mandatory clean-room warnings for red sources.
+- Restrict unknown licenses and unrecognized SPDX expressions to design inspiration pending manual verification.
+- Reject malformed repository records and enforce 2–6 unique repositories after normalization.
+- Preserve the bundle language when recomputing license advice to avoid false audit warnings.
+- Match offline demo fork counts and last push timestamps to the published repository intelligence snapshot.
+- Reject dot segments exposed by stripping the Git repository suffix.
+
 ## [0.1.3] - 2026-12-29
 
 ### Fixed
